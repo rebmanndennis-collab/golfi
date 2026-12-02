@@ -36,6 +36,7 @@ import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 
 let SPEICHER_KEY = 'agolf:v2:edersee';
 const COURSE_KEY = 'agolf:course';
+const BACKUP_DATUM_KEY = 'agolf:backup:letzte';
 const KURS = {
   edersee: { id: 'edersee', name: 'Adventure Golf Edersee', short: 'Edersee', holes: null, color: '#78C900', dark: '#1762A8', address: 'Zur Sperrmauer 17, 34549 Edertal-Hemfurth', lat: 51.183, lon: 9.003 },
   reinhardshausen: { id: 'reinhardshausen', name: 'Abenteuer Golf Reinhardshausen', short: 'Reinhardshausen', color: '#079DDB', dark: '#07549B', address: 'Friedrich-Karl-Güldenberg-Weg 4, 34537 Bad Wildungen-Reinhardshausen', lat: 51.117, lon: 9.08 }
@@ -884,7 +885,7 @@ function rundeKompakt(r) {
 
 function rundeAusKompakt(k) {
   if (
-    !k || !Array.isArray(k.n) || k.n.length < 1 || k.n.length > 6 || !Array.isArray(k.c) || k.c.length !== k.n.length ||
+    !k || !Array.isArray(k.n) || k.n.length < 1 || k.n.length > 12 || !Array.isArray(k.c) || k.c.length !== k.n.length ||
     !k.c.every((z) => Array.isArray(z) && z.length === BAHNEN.length && z.every((w) => Number.isInteger(w) && (w === -1 || (w >= 1 && w <= 10)))) || !k.s || !k.i
   ) {
     throw new Error('Code unvollstaendig oder passt nicht zur Lochanzahl dieses Platzes');
@@ -1291,6 +1292,7 @@ function AppInner() {
   const [nachtragDatum, setNachtragDatum] = useState({ t: '', m: '', j: '' });
   const [nachtragUhr, setNachtragUhr] = useState('');
   const [datumText, setDatumText] = useState('');
+  const [nachtragZurueckMehr, setNachtragZurueckMehr] = useState(false);
   const [kalenderOffen, setKalenderOffen] = useState(false);
   const [kalMonat, setKalMonat] = useState({ j: 2026, m: 0 });
   const uhrRef = useRef(null);
@@ -1326,6 +1328,16 @@ function AppInner() {
   const [warnGeschlossen, setWarnGeschlossen] = useState(null);
   const [warnungAn, setWarnungAn] = useState(true);
   const [sicherungLaeuft, setSicherungLaeuft] = useState(false);
+  const [letzteSicherung, setLetzteSicherung] = useState(null);
+  const [tagebuchOffen, setTagebuchOffen] = useState(false);
+  useEffect(() => {
+    let aktiv = true;
+    setLetzteSicherung(null);
+    AsyncStorage.getItem(BACKUP_DATUM_KEY + ':' + anlageId).then((wert) => {
+      if (aktiv && wert) setLetzteSicherung(wert);
+    }).catch(() => {});
+    return () => { aktiv = false; };
+  }, [anlageId]);
   const [statistikOffen, setStatistikOffen] = useState(false);
   const [statTab, setStatTab] = useState('uebersicht');
   const [statFilter, setStatFilter] = useState(null);
@@ -1704,7 +1716,7 @@ function AppInner() {
 
   // ---------- Spieler und Ballfarben ----------
   const spielerHinzu = (name) => {
-    if (namen.length >= 6) return;
+    if (namen.length >= 12) return;
     setNamen((a) => [...a, name || '']);
     setFarbenWahl((a) => [...a, null]);
     setFokusNeu(!name);
@@ -1734,8 +1746,8 @@ function AppInner() {
     setDatumText('');
     setNeueRundeOffen(true);
   };
-  const neueRundeOeffnen = () => formularOeffnen(false);
-  const nachtragOeffnen = () => formularOeffnen(true);
+  const neueRundeOeffnen = () => { setNachtragZurueckMehr(false); formularOeffnen(false); };
+  const nachtragOeffnen = () => { setNachtragZurueckMehr(true); formularOeffnen(true); };
   const namenHinzu = (n) => {
     if (namen.includes(n)) return;
     const leer = namen.findIndex((x) => !x.trim());
@@ -1792,7 +1804,7 @@ function AppInner() {
         })
       );
       const kopf = textZuBytes(
-        JSON.stringify({ format: 'agolfbackup', version: 1, erstellt: jetztIso(), runden, fotoListe, orte: bahnOrte })
+        JSON.stringify({ format: 'agolfbackup', version: 2, erstellt: jetztIso(), anlageId, runden, fotoListe, orte: bahnOrte })
       );
       const d = new Date();
       const name = `Adventure-Golf-Sicherung_${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}.agolfbackup`;
@@ -1819,6 +1831,9 @@ function AppInner() {
         dialogTitle: 'Sicherung speichern',
         UTI: 'public.data',
       });
+      const erstelltAm = jetztIso();
+      setLetzteSicherung(erstelltAm);
+      await AsyncStorage.setItem(BACKUP_DATUM_KEY + ':' + anlageId, erstelltAm);
     } catch (e) {
       Alert.alert('Sicherung nicht möglich', 'Die Sicherung konnte nicht erstellt werden.');
     } finally {
@@ -1846,10 +1861,80 @@ function AppInner() {
         Alert.alert('Falsche Datei', 'Das ist keine Sicherung dieser App.');
         return;
       }
+      // Sicherungen sind an eine Golfanlage gebunden. Vor dem Kopieren der Fotos pruefen.
+      const rundenAnlagen = [...new Set(kopf.runden.map((x) => x && x.anlageId).filter(Boolean))];
+      const backupAnlage = kopf.anlageId || (rundenAnlagen.length === 1 ? rundenAnlagen[0] : null);
+      if ((backupAnlage && backupAnlage !== anlageId) || rundenAnlagen.some((id) => id !== anlageId)) {
+        const name = (id) => id === 'reinhardshausen' ? KURS.reinhardshausen.name : id === 'edersee' ? KURS.edersee.name : 'einer anderen Golfanlage';
+        Alert.alert('Andere Golfanlage', 'Diese Sicherung gehört zu ' + name(backupAnlage || rundenAnlagen[0]) + '. Bitte wähle zuerst diese Golfanlage aus. Es wurden keine Daten übernommen.');
+        return;
+      }
+      // Sehr alte Sicherungen enthalten noch keine Anlagenkennung. Nie stillschweigend zuordnen.
+      if (!backupAnlage && rundenAnlagen.length === 0) {
+        const bestaetigt = await new Promise((resolve) => Alert.alert(
+          'Golfanlage nicht erkennbar',
+          'Diese ältere Sicherung enthält keine Anlagenkennung. Wenn du fortfährst, werden die Runden der aktuell ausgewählten Anlage (' + AKTIVE_ANLAGE.name + ') zugeordnet. Bitte nur bestätigen, wenn das die richtige Anlage ist.',
+          [
+            { text: 'Abbrechen', style: 'cancel', onPress: () => resolve(false) },
+            { text: 'Dieser Anlage zuordnen', onPress: () => resolve(true) },
+          ],
+          { cancelable: false }
+        ));
+        if (!bestaetigt) return;
+      }
+      // Duplikate sowohl über die ursprüngliche ID als auch über einen stabilen
+      // Inhaltsabgleich erkennen (hilft bei erneut exportierten/älteren Sicherungen).
+      const duplikatSchluessel = (x) => JSON.stringify([
+        x.anlageId || anlageId,
+        String(x.start || '').slice(0, 16),
+        (x.spieler || []).map((p) => String(typeof p === 'string' ? p : (p.name || p.n || '')).trim().toLowerCase()),
+        (x.scores || []).map((zeile) => Array.isArray(zeile) ? zeile : [])
+      ]);
+      const vorhandeneSchluessel = new Set(
+        [...archiv, ...(runde ? [runde] : [])].map(duplikatSchluessel)
+      );
+      const importKandidaten = [];
+      let schonDa = 0;
+      kopf.runden.forEach((r) => {
+        if (archiv.some((x) => x.id === r.id) || (runde && runde.id === r.id) ||
+            vorhandeneSchluessel.has(duplikatSchluessel(r))) {
+          schonDa++;
+          return;
+        }
+        importKandidaten.push(r);
+        vorhandeneSchluessel.add(duplikatSchluessel(r));
+      });
+      const benoetigteFotos = new Set(
+        importKandidaten.flatMap((r) => (r.fotos || []).map((f) => f.datei))
+      );
+      const fotoImportAnzahl = (kopf.fotoListe || []).filter((f) => benoetigteFotos.has(f.datei)).length;
+      if (importKandidaten.length === 0) {
+        Alert.alert(
+          'Keine neuen Runden',
+          `${schonDa} Runde(n) sind bereits vorhanden oder wurden als mögliche Duplikate erkannt. Es wurde nichts verändert.`
+        );
+        return;
+      }
+      const vorschauText =
+        `Anlage: ${AKTIVE_ANLAGE.name}\nRunden in der Sicherung: ${kopf.runden.length}\nDavon bereits vorhanden / mögliche Duplikate: ${schonDa}\nNeue Runden zum Import: ${importKandidaten.length}\nZugehörige Fotos: ${fotoImportAnzahl}\n\nVorhandene Runden und Fotos werden nicht überschrieben. Fortfahren?`;
+      const fortfahren = await new Promise((resolve) => Alert.alert(
+        schonDa > 0 ? 'Sicherung prüfen – Duplikate gefunden' : 'Sicherung prüfen',
+        vorschauText,
+        [
+          { text: 'Abbrechen', style: 'cancel', onPress: () => resolve(false) },
+          { text: 'Jetzt importieren', onPress: () => resolve(true) }
+        ],
+        { cancelable: false }
+      ));
+      if (!fortfahren) return;
       if (!FOTO_ORDNER.exists) FOTO_ORDNER.create();
       const neueNamen = {};
       let nr = 0;
       for (const f of kopf.fotoListe || []) {
+        if (!benoetigteFotos.has(f.datei)) {
+          await handle.readBytes(f.laenge); // Dateiabschnitt überspringen, Stream bleibt korrekt positioniert.
+          continue;
+        }
         const bytes = await handle.readBytes(f.laenge);
         const ext = f.datei.split('.').pop() || 'jpg';
         const neu = `foto_${Date.now()}_${nr++}.${ext}`;
@@ -1860,20 +1945,15 @@ function AppInner() {
       }
       handle.close();
       handle = null;
-      if (Array.isArray(kopf.orte) && kopf.orte.length === BAHNEN.length) {
+      if (Array.isArray(kopf.orte) && kopf.orte.length === BAHNEN.length && importKandidaten.length > 0) {
         setBahnOrte((alt) => alt.map((proben, i) => [...proben, ...(kopf.orte[i] || [])].slice(-12)));
       }
-      let schonDa = 0;
       const neueRunden = [];
-      kopf.runden.forEach((r) => {
-        if (archiv.some((x) => x.id === r.id) || (runde && runde.id === r.id)) {
-          schonDa++;
-          return;
-        }
+      importKandidaten.forEach((r) => {
         const fotos = (r.fotos || [])
           .filter((f) => neueNamen[f.datei])
           .map((f) => ({ ...f, datei: neueNamen[f.datei] }));
-        let neu = { ...r, fotos };
+        let neu = { ...r, anlageId: r.anlageId || anlageId, fotos };
         if (neu.status === 'laeuft') {
           const iso = (neu.bahnEnde || []).filter(Boolean).sort().pop() || jetztIso();
           neu = { ...neu, status: 'abgebrochen', grund: 'Sonstiges', ende: iso, pausen: schliessePause(neu.pausen || [], iso) };
@@ -1885,7 +1965,7 @@ function AppInner() {
       );
       Alert.alert(
         'Sicherung eingespielt',
-        `${neueRunden.length} Runde(n) hinzugefügt, ${schonDa} waren schon vorhanden. ${nr} Foto(s) übernommen.`
+        `${neueRunden.length} Runde(n) hinzugefügt, ${schonDa} mögliche Duplikate übersprungen. ${nr} Foto(s) übernommen.`
       );
     } catch (e) {
       Alert.alert('Einspielen nicht möglich', 'Die Sicherung konnte nicht gelesen werden.');
@@ -1936,7 +2016,6 @@ function AppInner() {
   const kalenderWaehlen = (tag) => {
     setDatumText(`${pad2(tag)}.${pad2(kalMonat.m + 1)}.${kalMonat.j}`);
     setKalenderOffen(false);
-    setTimeout(() => uhrRef.current && uhrRef.current.focus(), 350);
   };
 
   const nachtragIso = () => {
@@ -2969,10 +3048,7 @@ function AppInner() {
               </TouchableOpacity>
             </View>
           </View>
-          <TouchableOpacity style={[s.haupt, { backgroundColor: markenAkzent }]} onPress={() => setEinstellungenOffen(false)}>
-            <Text style={s.hauptText}>Fertig</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={[s.zweit, { marginTop: 10 }]} onPress={() => setEinstellungenOffen(false)}>
+          <TouchableOpacity style={s.zweit} onPress={() => setEinstellungenOffen(false)}>
             <Text style={s.zweitText}>Zurück</Text>
           </TouchableOpacity>
         </ScrollView>
@@ -3009,8 +3085,8 @@ function AppInner() {
           <Text style={[s.stand, { textAlign: 'center', marginTop: 8 }]}>
             Verbindlich sind die Aushänge vor Ort.
           </Text>
-          <TouchableOpacity style={[s.haupt, { backgroundColor: markenAkzent }]} onPress={() => setRegelnOffen(false)}>
-            <Text style={s.hauptText}>Schließen</Text>
+          <TouchableOpacity style={s.zweit} onPress={() => setRegelnOffen(false)}>
+            <Text style={s.zweitText}>Zurück</Text>
           </TouchableOpacity>
         </ScrollView>
       </View>
@@ -3125,7 +3201,7 @@ function AppInner() {
           <Text style={s.kopfTitel}>Runde empfangen</Text>
           <Text style={s.kopfUnter}>QR-Code scannen oder Text-Code einfügen</Text>
         </View>
-        <View style={{ height: 230, backgroundColor: '#000' }}>
+        <View style={s.empfangKameraRahmen}>
           {kamPerm && kamPerm.granted ? (
             <CameraView
               style={VOLL}
@@ -3134,10 +3210,12 @@ function AppInner() {
               onBarcodeScanned={empfangErkannt}
             />
           ) : (
-            <TouchableOpacity style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }} onPress={() => kamFrage()}>
-              <Text style={{ color: '#fff', fontSize: 15 }}>Tippe hier, um die Kamera zu erlauben</Text>
+            <TouchableOpacity style={s.empfangKameraLeer} onPress={() => kamFrage()}>
+              <Text style={s.empfangKameraText}>Kamerazugriff erlauben</Text>
+              <Text style={s.empfangKameraHinweis}>Zum Scannen des QR-Codes bitte die Kamera freigeben.</Text>
             </TouchableOpacity>
           )}
+          <View pointerEvents="none" style={s.empfangScanRahmen} />
         </View>
         <ScrollView contentContainerStyle={s.inhalt} keyboardShouldPersistTaps="handled">
           <View style={s.karteGross}>
@@ -3145,20 +3223,20 @@ function AppInner() {
             <Text style={s.stand}>
               1. In WhatsApp die Nachricht mit dem Code gedrückt halten und "Kopieren" wählen.{'\n'}2. Hier auf "Aus Zwischenablage einfügen" tippen.{'\n'}Die ganze Nachricht reicht, die App findet den Code darin selbst.
             </Text>
-            <TouchableOpacity style={[s.haupt, { marginTop: 10, backgroundColor: AKTIVE_ANLAGE.color }]} onPress={zwischenablageImport}>
-              <Text style={s.hauptText}>📋 Aus Zwischenablage einfügen</Text>
+            <TouchableOpacity style={[s.zweit, { marginTop: 10 }]} onPress={zwischenablageImport}>
+              <Text style={s.zweitText}>Aus Zwischenablage einfügen</Text>
             </TouchableOpacity>
           </View>
           <Text style={[s.ueberschrift, { marginTop: 14 }]}>Oder Text selbst einfügen</Text>
           <TextInput
-            style={[s.eingabe, { height: 90, textAlignVertical: 'top' }]}
+            style={[s.eingabe, s.empfangCodeFeld]}
             placeholder="Nachricht mit dem Code hier einfügen"
             value={codeText}
             multiline
             onChangeText={setCodeText}
           />
           <TouchableOpacity
-            style={[s.haupt, { backgroundColor: markenAkzent }]}
+            style={s.zweit}
             onPress={() => {
               if (codeImportieren(codeText)) {
                 setCodeText('');
@@ -3166,7 +3244,7 @@ function AppInner() {
               }
             }}
           >
-            <Text style={s.hauptText}>Code importieren</Text>
+            <Text style={s.zweitText}>Code importieren</Text>
           </TouchableOpacity>
           <TouchableOpacity style={[s.zweit, { marginTop: 10 }]} onPress={() => setEmpfangOffen(false)}>
             <Text style={s.zweitText}>Zurück</Text>
@@ -3215,7 +3293,7 @@ function AppInner() {
                 <Text style={[s.zweitText, { color: '#07549B' }]}>☰ Bahn selbst wählen</Text>
               </TouchableOpacity>
               <TouchableOpacity style={[s.zweit, s.scanZweit]} onPress={scanSchliessen}>
-                <Text style={[s.zweitText, { color: '#07549B' }]}>Abbrechen</Text>
+                <Text style={s.zweitText}>Abbrechen</Text>
               </TouchableOpacity>
             </>
           )}
@@ -3313,34 +3391,21 @@ function AppInner() {
             <View style={[s.karteGross, { marginBottom: 12 }]}>
               <Text style={s.infoZeile}>📅 Wann habt ihr gespielt?</Text>
               <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 6 }}>
-                <TextInput
-                  style={[s.eingabe, { flex: 1 }]}
-                  value={datumText}
-                  placeholder="TT.MM.JJJJ"
-                  keyboardType="decimal-pad"
-                  maxLength={10}
-                  autoFocus
-                  onChangeText={(x) => {
-                    const f = formatDatumTippen(x);
-                    setDatumText(f);
-                    if (f.length === 10) setTimeout(() => uhrRef.current && uhrRef.current.focus(), 150);
-                  }}
-                />
-                {datumText.length > 0 && (
-                  <TouchableOpacity
-                    accessibilityRole="button"
-                    accessibilityLabel="Datum vollständig löschen"
-                    onPress={() => setDatumText('')}
-                    style={[s.kalenderKnopf, { marginRight: 6, backgroundColor: '#FCEBEC', borderColor: '#D9A0A4' }]}
-                  >
-                    <Text style={{ fontSize: 22, fontWeight: '800', color: ROT }}>×</Text>
-                  </TouchableOpacity>
-                )}
-                <TouchableOpacity style={s.kalenderKnopf} onPress={kalenderOeffnen}>
+                <View style={[s.eingabe, { flex: 1, justifyContent: 'center', minHeight: 46 }]}>
+                  <Text style={{ color: datumText ? '#18364F' : '#8A9AA6', fontSize: 16, fontWeight: datumText ? '700' : '500' }}>
+                    {datumText || 'Bitte Datum im Kalender auswählen'}
+                  </Text>
+                </View>
+                <TouchableOpacity
+                  accessibilityRole="button"
+                  accessibilityLabel="Kalender öffnen und Datum auswählen"
+                  style={[s.kalenderKnopf, { marginLeft: 8 }]}
+                  onPress={kalenderOeffnen}
+                >
                   <Text style={{ fontSize: 20 }}>📅</Text>
                 </TouchableOpacity>
               </View>
-              <Text style={[s.stand, { marginTop: 4 }]}>Datum mit Punkten eingeben (z. B. 26.5.27) oder den Kalender nutzen. Die App ergänzt führende Nullen automatisch.</Text>
+              <Text style={[s.stand, { marginTop: 4 }]}>Das Datum wird ausschließlich über den Kalender ausgewählt.</Text>
               <Text style={[s.stand, { marginTop: 8 }]}>
                 Danach tragt ihr die Schläge Bahn für Bahn ein. Ein Foto der alten Karte könnt ihr im nächsten Schritt aufnehmen, sie bleibt beim Eintragen als Vorlage sichtbar.
               </Text>
@@ -3349,16 +3414,23 @@ function AppInner() {
           {nachtragModus && (
             <View style={[s.karteGross, { marginBottom: 12 }]}>
               <Text style={s.infoZeile}>🌤️ Uhrzeit und Wetter (freiwillig)</Text>
-              <Text style={s.stand}>Uhrzeit (nur Ziffern, zum Beispiel 1430)</Text>
-              <TextInput
-                ref={uhrRef}
-                style={s.eingabe}
-                value={nachtragUhr}
-                maxLength={5}
-                placeholder="14:30"
-                keyboardType="number-pad"
-                onChangeText={(x) => setNachtragUhr(formatUhrTippen(x))}
-              />
+              <Text style={s.stand}>Uhrzeit (freiwillig)</Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                <TextInput
+                  ref={uhrRef}
+                  style={[s.eingabe, { flex: 1 }]}
+                  value={nachtragUhr}
+                  maxLength={5}
+                  placeholder="14:30"
+                  keyboardType="number-pad"
+                  onChangeText={(x) => setNachtragUhr(formatUhrTippen(x))}
+                />
+                {nachtragUhr !== '' && (
+                  <TouchableOpacity accessibilityRole="button" accessibilityLabel="Uhrzeit löschen" onPress={() => setNachtragUhr('')} style={[s.kalenderKnopf, { marginLeft: 8, backgroundColor: '#FCEBEC', borderColor: '#D9A0A4' }]}>
+                    <Text style={{ fontSize: 22, fontWeight: '800', color: ROT }}>×</Text>
+                  </TouchableOpacity>
+                )}
+              </View>
               <Text style={[s.stand, { marginTop: 10 }]}>Wetter</Text>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginTop: 4 }}>
                 {WETTERWAHL.map(([text, code]) => (
@@ -3372,17 +3444,24 @@ function AppInner() {
                 ))}
               </View>
               <Text style={[s.stand, { marginTop: 6 }]}>Temperatur in °C</Text>
-              <TextInput
-                style={s.eingabe}
-                value={nachtragTemp}
-                maxLength={3}
-                placeholder="18"
-                keyboardType="number-pad"
-                onChangeText={(x) => {
-                  const z = x.replace(/[^0-9]/g, '');
-                  setNachtragTemp(nachtragTemp.startsWith('-') && z !== '' ? '-' + z : z);
-                }}
-              />
+              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                <TextInput
+                  style={[s.eingabe, { flex: 1 }]}
+                  value={nachtragTemp}
+                  maxLength={3}
+                  placeholder="18"
+                  keyboardType="number-pad"
+                  onChangeText={(x) => {
+                    const z = x.replace(/[^0-9]/g, '');
+                    setNachtragTemp(nachtragTemp.startsWith('-') && z !== '' ? '-' + z : z);
+                  }}
+                />
+                {nachtragTemp !== '' && (
+                  <TouchableOpacity accessibilityRole="button" accessibilityLabel="Temperatur löschen" onPress={() => setNachtragTemp('')} style={[s.kalenderKnopf, { marginLeft: 8, backgroundColor: '#FCEBEC', borderColor: '#D9A0A4' }]}>
+                    <Text style={{ fontSize: 22, fontWeight: '800', color: ROT }}>×</Text>
+                  </TouchableOpacity>
+                )}
+              </View>
               <TouchableOpacity
                 style={[s.chip, { alignSelf: 'flex-start', marginTop: 8 }, nachtragTemp.startsWith('-') && s.chipAktiv]}
                 onPress={() => setNachtragTemp(nachtragTemp.startsWith('-') ? nachtragTemp.slice(1) : '-' + nachtragTemp)}
@@ -3496,7 +3575,13 @@ function AppInner() {
           <TouchableOpacity style={[s.haupt, { backgroundColor: markenAkzent }, !bereit && { opacity: 0.45 }]} onPress={rundeStarten}>
             <Text style={s.hauptText}>{nachtragModus ? 'Weiter zu den Schlägen' : "Los geht's ⛳"}</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={[s.zweit, { marginTop: 10 }]} onPress={() => setNeueRundeOffen(false)}>
+          <TouchableOpacity
+            style={[s.zweit, { marginTop: 10 }]}
+            onPress={() => {
+              setNeueRundeOffen(false);
+              if (nachtragModus && nachtragZurueckMehr) setMehrOffen(true);
+            }}
+          >
             <Text style={s.zweitText}>Zurück</Text>
           </TouchableOpacity>
         </ScrollView>
@@ -3618,14 +3703,14 @@ function AppInner() {
               Einen QR-Code vom Handy eines Freundes scannen oder den Text-Code aus WhatsApp einfügen.
             </Text>
             <TouchableOpacity
-              style={[s.haupt, { backgroundColor: markenAkzent }]}
+              style={s.zweit}
               onPress={() => {
                 qrGesehen.current = false;
                 setCodeText('');
                 setEmpfangOffen(true);
               }}
             >
-              <Text style={s.hauptText}>Runde empfangen</Text>
+              <Text style={s.zweitText}>Runde empfangen</Text>
             </TouchableOpacity>
           </View>
           <View style={s.karteGross}>
@@ -3681,13 +3766,63 @@ function AppInner() {
               Name und Logo "Adventure Golf Edersee" gehören dem Betreiber der Anlage und werden hier nur zur Wiedererkennung gezeigt.
             </Text>
           </View>
-          <TouchableOpacity style={[s.haupt, { backgroundColor: markenAkzent }]} onPress={() => setUeberOffen(false)}>
-            <Text style={s.hauptText}>Schließen</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={[s.zweit, { marginTop: 10 }]} onPress={() => setUeberOffen(false)}>
+          <TouchableOpacity style={s.zweit} onPress={() => setUeberOffen(false)}>
             <Text style={s.zweitText}>Zurück</Text>
           </TouchableOpacity>
         </ScrollView>
+      </View>
+    );
+  }
+
+  // ---------- GOLF-TAGEBUCH ----------
+  if (tagebuchOffen) {
+    const rundenTagebuch = archiv.slice().sort((a, b) => Date.parse(b.start) - Date.parse(a.start));
+    return (
+      <View style={s.container}>
+        <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
+        <View style={s.kopf}>
+          <Text style={s.kopfTitel}>Golf-Tagebuch</Text>
+          <Text style={s.kopfUnter}>{rundenTagebuch.length} gespeicherte {rundenTagebuch.length === 1 ? 'Runde' : 'Runden'} · {AKTIVE_ANLAGE.name}</Text>
+        </View>
+        <ScrollView contentContainerStyle={s.inhalt}>
+          {rundenTagebuch.length === 0 ? (
+            <View style={s.karteGross}>
+              <Text style={s.name}>Deine Golf-Erinnerungen beginnen hier</Text>
+              <Text style={[s.stand, { marginTop: 6 }]}>Beendete, abgebrochene, importierte und nachgetragene Runden erscheinen hier automatisch – zusammen mit ihren Fotos und Scorekarten.</Text>
+            </View>
+          ) : rundenTagebuch.map((r) => {
+            const fotosRunde = Array.isArray(r.fotos) ? r.fotos : [];
+            const titelbild = fotosRunde.find((f) => f && f.datei);
+            const ergebnisse = (r.spieler || []).map((name, i) => {
+              const werte = (r.scores || [])[i] || [];
+              return { name, summe: werte.reduce((sum, w) => sum + (Number.isInteger(w) ? w : 0), 0), gelocht: werte.filter((w) => Number.isInteger(w)).length };
+            }).sort((a, b) => a.summe - b.summe);
+            const bester = ergebnisse.length ? ergebnisse[0] : null;
+            const anlagenName = r.anlageId === 'reinhardshausen' ? KURS.reinhardshausen.name : r.anlageId === 'edersee' ? KURS.edersee.name : AKTIVE_ANLAGE.name;
+            const spielerText = ergebnisse.map((e) => e.name + ': ' + (e.summe || '–') + (e.gelocht ? ' (' + e.gelocht + '/' + BAHNEN.length + ' Bahnen)' : '')).join(' · ');
+            return (
+              <TouchableOpacity key={r.id} style={[s.karteGross, { marginBottom: 12 }]} activeOpacity={0.88} onPress={() => rundeAnsehen(r)}>
+                {titelbild ? (
+                  <Image source={{ uri: fotoUri(titelbild.datei) }} style={{ width: '100%', height: 164, borderRadius: 12, marginBottom: 12, backgroundColor: '#EAF3F7' }} resizeMode="cover" />
+                ) : (
+                  <View style={{ height: 76, borderRadius: 12, marginBottom: 12, backgroundColor: '#EAF3F7', alignItems: 'center', justifyContent: 'center' }}>
+                    <Text style={{ color: '#347A9B', fontSize: 16, fontWeight: '800' }}>Dein Golftag</Text>
+                  </View>
+                )}
+                <Text style={s.name}>{fmtDatum(r.start)} · {anlagenName}</Text>
+                <Text style={[s.stand, { marginTop: 5 }]}>{(r.spieler || []).join(' · ') || 'Keine Spielernamen gespeichert'}</Text>
+                {bester && <Text style={[s.infoZeile, { marginTop: 8 }]}>Bestes Ergebnis: {bester.name} · {bester.summe || '–'} Schläge</Text>}
+                {spielerText ? <Text style={[s.stand, { marginTop: 4 }]}>{spielerText}</Text> : null}
+                <Text style={[s.stand, { marginTop: 8 }]}>{fotosRunde.length} {fotosRunde.length === 1 ? 'Foto' : 'Fotos'} · {r.nachtrag ? 'Nachgetragene Runde' : r.status === 'abgebrochen' ? 'Abgebrochene Runde' : 'Scorekarte öffnen und erneut teilen'}</Text>
+                <Text style={[s.zweitText, { marginTop: 10, color: BLAU_TEXT, fontWeight: '800' }]}>Scorekarte und Fotos ansehen ›</Text>
+              </TouchableOpacity>
+            );
+          })}
+          <TouchableOpacity style={[s.zweit, { marginTop: 4 }]} onPress={() => { setTagebuchOffen(false); setMehrOffen(true); }}>
+            <Text style={s.zweitText}>Zurück</Text>
+          </TouchableOpacity>
+        </ScrollView>
+        {tabLeiste('mehr')}
       </View>
     );
   }
@@ -3722,9 +3857,11 @@ function AppInner() {
           <Text style={s.menueGruppe}>Meine Daten</Text>
           <View style={s.menueBox}>
             {zeile('trash', 'Papierkorb', () => { setMehrOffen(false); setPapierkorbOffen(true); }, 'Gelöschte Runden und Fotos wiederherstellen')}
+            {zeile('clock', 'Golf-Tagebuch', () => { setMehrOffen(false); setTagebuchOffen(true); }, 'Vergangene Runden, Fotos und Scorekarten')}
             {zeile('edit', 'Alte Scorekarte eintragen', () => { setMehrOffen(false); nachtragOeffnen(); }, 'Spiele von früher nachtragen')}
             {zeile('backup', 'Sicherung erstellen', sicherungErstellen, 'Alle Runden und Fotos in einer Datei')}
             {zeile('restore', 'Sicherung einspielen', sicherungEinspielen, 'Fügt alte Runden hinzu, nichts wird überschrieben')}
+            <Text style={[s.stand, { paddingHorizontal: 10, paddingBottom: 10 }]}>{!letzteSicherung ? 'Noch keine Sicherung vorbereitet. Denkt daran, eure Runden regelmäßig extern zu sichern.' : 'Letzte Sicherung vorbereitet: ' + fmtDatum(letzteSicherung) + '.'}{(!letzteSicherung || !Number.isFinite(Date.parse(letzteSicherung)) || Date.now() - Date.parse(letzteSicherung) > 30 * 24 * 60 * 60 * 1000) ? ' Eine neue Sicherung wäre sinnvoll.' : ''}</Text>
           </View>
           <Text style={s.menueGruppe}>App</Text>
           <View style={s.menueBox}>
@@ -5213,7 +5350,38 @@ const s = StyleSheet.create({
   teilSumme: { fontSize: 18, fontWeight: '800', marginRight: 10 },
   teilDiff: { fontSize: 14, fontWeight: '800', width: 36, textAlign: 'right' },
   teilFuss: { fontSize: 10, color: '#888', textAlign: 'center', marginTop: 8 },
-  scanContainer: { flex: 1, backgroundColor: '#000' },
+  scanContainer: { flex: 1, backgroundColor: '#EAF7FC' },
+  empfangKameraRahmen: {
+    height: 230,
+    marginHorizontal: 18,
+    marginTop: 12,
+    marginBottom: 8,
+    borderRadius: 18,
+    overflow: 'hidden',
+    backgroundColor: '#DCEFF7',
+    borderWidth: 1,
+    borderColor: '#C8E4F0',
+  },
+  empfangKameraLeer: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 22,
+    backgroundColor: '#F5FBFE',
+  },
+  empfangKameraText: { color: '#07549B', fontSize: 16, fontWeight: '800', textAlign: 'center' },
+  empfangKameraHinweis: { color: '#52758B', fontSize: 13, textAlign: 'center', marginTop: 7, lineHeight: 19 },
+  empfangScanRahmen: {
+    position: 'absolute',
+    width: 190,
+    height: 130,
+    alignSelf: 'center',
+    top: 50,
+    borderWidth: 2,
+    borderColor: 'rgba(255,255,255,0.95)',
+    borderRadius: 14,
+  },
+  empfangCodeFeld: { minHeight: 90, textAlignVertical: 'top', marginBottom: 10 },
   scanRahmen: {
     position: 'absolute',
     top: '22%',
@@ -5226,16 +5394,26 @@ const s = StyleSheet.create({
   },
   scanUnten: {
     position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 0,
-    padding: 16,
-    backgroundColor: 'rgba(0,0,0,0.65)',
+    left: 18,
+    right: 18,
+    bottom: 24,
+    paddingHorizontal: 16,
+    paddingTop: 14,
+    paddingBottom: 14,
+    borderRadius: 18,
+    backgroundColor: 'rgba(255,255,255,0.96)',
+    borderWidth: 1,
+    borderColor: '#D5EDF7',
+    shadowColor: '#176A9A',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.12,
+    shadowRadius: 10,
+    elevation: 5,
   },
-  scanText: { color: '#fff', fontSize: 15, textAlign: 'center', marginBottom: 10 },
-  scanZahl: { color: '#fff', fontSize: 44, fontWeight: '800', textAlign: 'center' },
-  scanZweit: { borderColor: '#FFFFFF', backgroundColor: '#FFFFFF', marginTop: 8 },
-  scanKlein: { color: '#aaa', fontSize: 11, textAlign: 'center', marginTop: 10 },
+  scanText: { color: '#07549B', fontSize: 15, textAlign: 'center', marginBottom: 8, fontWeight: '700' },
+  scanZahl: { color: '#07549B', fontSize: 40, fontWeight: '900', textAlign: 'center' },
+  scanZweit: { marginTop: 5 },
+  scanKlein: { color: '#52758B', fontSize: 11, textAlign: 'center', marginTop: 8 },
   regelZeile: {
     flexDirection: 'row',
     backgroundColor: '#fff',
