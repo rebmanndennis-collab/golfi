@@ -1,0 +1,19 @@
+AdventureGolf – Testversion 12
+
+Änderungen:
+- Anlagenauswahl: redundante Überschrift „ADVENTURE GOLF“ entfernt.
+- Anlagenauswahl: Überschrift und Unterzeile auf eine helle, kontrastreiche Fläche gesetzt; dunklere, kräftigere Schrift für bessere Lesbarkeit im Freien.
+- Startseiten: Anlagenlogo sitzt jetzt auf einem klaren weißen, abgerundeten Hintergrund und ist dadurch vom Landschaftsbild unterscheidbar.
+- Unterseiten: Anlagenlogos entfernt. Logos bleiben ausschließlich auf Splashscreen, Anlagenauswahl und jeweiliger Startseite.
+- Bahneingabe: zusätzliche Karte „DEINE RUNDE“ entfernt.
+- Alte Scorekarte: Datumsfeld nutzt die Dezimal-Tastatur; Punkt- und Komma-Trennzeichen werden akzeptiert und normalisiert.
+- Hauptnavigation: auf fünf Ziele reduziert, mit klaren Linien-Icons statt Unicode-/Emoji-Zeichen.
+- Der unklare Menüpunkt „Austausch“ heißt in der Navigation „Teilen“ und die Seite „Runden teilen“.
+- Papierkorb ist jetzt unter „Mehr“ > „Meine Daten“ erreichbar, damit die Hauptnavigation übersichtlich bleibt.
+- App-/Projektversion auf 1.0.5 erhöht.
+
+Prüfstatus:
+- App.js erfolgreich mit Babel JSX-Parser eingelesen.
+- app.json, package.json und package-lock.json sind gültiges JSON.
+- Alle lokalen Asset-Referenzen in App.js zeigen auf vorhandene Dateien.
+- Ein vollständiger Expo-Export wurde gestartet, lief in dieser Umgebung jedoch in einen Timeout. Deshalb ist ein echter Android-/iOS-Build sowie ein Test auf einem physischen Handy noch nicht bestätigt.

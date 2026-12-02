@@ -1,0 +1,7 @@
+AdventureGolf – Änderungen Version 15
+
+- Die in Version 14 irrtümlich oben in den Seitenköpfen ergänzten Zurück-Links wurden entfernt.
+- Stattdessen befinden sich die Zurück-Schaltflächen am unteren Seitenende im bereits verwendeten Stil der bestehenden Zurück-Schaltfläche bei „Neue Runde“ (s.zweit / s.zweitText).
+- Ergänzt bzw. vereinheitlicht auf Einstellungen, Regeln & Hinweise, Papierkorb, Über die App sowie Runde übertragen.
+- Bei Neue Runde / Alte Scorekarte bleibt die bereits vorhandene Zurück-Schaltfläche unten bestehen; der zusätzliche obere Link wurde entfernt.
+- Vorhandene Icons, Positionen anderer Elemente und das bestehende Layout wurden nicht umgestaltet.

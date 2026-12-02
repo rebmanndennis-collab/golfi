@@ -1,0 +1,7 @@
+
+Version 20 – Korrekturen Ergebnis/Scorekarte
+- Ergebnisansicht: separate, gedrängte Tabelle „Alle Bahnen“ entfernt; die vollständige Tabelle bleibt auf der teilbaren Scorekarte erhalten.
+- Zurück aus einer aus dem Archiv geöffneten Runde führt zurück in „Mehr“ statt pauschal auf die Startseite.
+- Datumseingabe der alten Scorekarte hat eine eigene Löschen-Schaltfläche, um Fehleingaben vollständig entfernen zu können.
+- Geteilte Scorekarte ist breiter angelegt, damit Spielernamen bei mehreren Mitspielern mehr Platz erhalten.
+- Alle freigegebenen weiteren Fotos werden auf der teilbaren Scorekarte angezeigt; die bisherige Begrenzung auf sechs Bilder wurde entfernt.
