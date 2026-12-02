@@ -1882,10 +1882,51 @@ function AppInner() {
         ));
         if (!bestaetigt) return;
       }
+      // Duplikate sowohl über die ursprüngliche ID als auch über einen stabilen
+      // Inhaltsabgleich erkennen (hilft bei erneut exportierten/älteren Sicherungen).
+      const duplikatSchluessel = (x) => JSON.stringify([
+        x.anlageId || anlageId,
+        String(x.start || '').slice(0, 16),
+        (x.spieler || []).map((p) => String(typeof p === 'string' ? p : (p.name || p.n || '')).trim().toLowerCase()),
+        (x.scores || []).map((zeile) => Array.isArray(zeile) ? zeile : [])
+      ]);
+      const vorhandeneSchluessel = new Set(
+        [...archiv, ...(runde ? [runde] : [])].map(duplikatSchluessel)
+      );
+      const importKandidaten = [];
+      let schonDa = 0;
+      kopf.runden.forEach((r) => {
+        if (archiv.some((x) => x.id === r.id) || (runde && runde.id === r.id) ||
+            vorhandeneSchluessel.has(duplikatSchluessel(r))) {
+          schonDa++;
+          return;
+        }
+        importKandidaten.push(r);
+        vorhandeneSchluessel.add(duplikatSchluessel(r));
+      });
+      if (schonDa > 0) {
+        const fortfahren = await new Promise((resolve) => Alert.alert(
+          'Mögliche doppelte Runden',
+          `${schonDa} Runde(n) scheinen bereits vorhanden zu sein. Sie werden übersprungen. Möchtest du die übrigen ${importKandidaten.length} Runde(n) trotzdem importieren?`,
+          [
+            { text: 'Abbrechen', style: 'cancel', onPress: () => resolve(false) },
+            { text: 'Übrige importieren', onPress: () => resolve(true) }
+          ],
+          { cancelable: false }
+        ));
+        if (!fortfahren) return;
+      }
+      const benoetigteFotos = new Set(
+        importKandidaten.flatMap((r) => (r.fotos || []).map((f) => f.datei))
+      );
       if (!FOTO_ORDNER.exists) FOTO_ORDNER.create();
       const neueNamen = {};
       let nr = 0;
       for (const f of kopf.fotoListe || []) {
+        if (!benoetigteFotos.has(f.datei)) {
+          await handle.readBytes(f.laenge); // Dateiabschnitt überspringen, Stream bleibt korrekt positioniert.
+          continue;
+        }
         const bytes = await handle.readBytes(f.laenge);
         const ext = f.datei.split('.').pop() || 'jpg';
         const neu = `foto_${Date.now()}_${nr++}.${ext}`;
@@ -1896,16 +1937,11 @@ function AppInner() {
       }
       handle.close();
       handle = null;
-      if (Array.isArray(kopf.orte) && kopf.orte.length === BAHNEN.length) {
+      if (Array.isArray(kopf.orte) && kopf.orte.length === BAHNEN.length && importKandidaten.length > 0) {
         setBahnOrte((alt) => alt.map((proben, i) => [...proben, ...(kopf.orte[i] || [])].slice(-12)));
       }
-      let schonDa = 0;
       const neueRunden = [];
-      kopf.runden.forEach((r) => {
-        if (archiv.some((x) => x.id === r.id) || (runde && runde.id === r.id)) {
-          schonDa++;
-          return;
-        }
+      importKandidaten.forEach((r) => {
         const fotos = (r.fotos || [])
           .filter((f) => neueNamen[f.datei])
           .map((f) => ({ ...f, datei: neueNamen[f.datei] }));
@@ -1921,7 +1957,7 @@ function AppInner() {
       );
       Alert.alert(
         'Sicherung eingespielt',
-        `${neueRunden.length} Runde(n) hinzugefügt, ${schonDa} waren schon vorhanden. ${nr} Foto(s) übernommen.`
+        `${neueRunden.length} Runde(n) hinzugefügt, ${schonDa} mögliche Duplikate übersprungen. ${nr} Foto(s) übernommen.`
       );
     } catch (e) {
       Alert.alert('Einspielen nicht möglich', 'Die Sicherung konnte nicht gelesen werden.');
@@ -5323,11 +5359,14 @@ const s = StyleSheet.create({
   },
   scanUnten: {
     position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 0,
-    padding: 16,
-    backgroundColor: 'rgba(0,0,0,0.65)',
+    left: 12,
+    right: 12,
+    bottom: 18,
+    paddingHorizontal: 16,
+    paddingTop: 14,
+    paddingBottom: 16,
+    borderRadius: 20,
+    backgroundColor: 'rgba(0,0,0,0.72)',
   },
   scanText: { color: '#fff', fontSize: 15, textAlign: 'center', marginBottom: 10 },
   scanZahl: { color: '#fff', fontSize: 44, fontWeight: '800', textAlign: 'center' },
