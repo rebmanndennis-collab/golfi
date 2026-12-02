@@ -1292,6 +1292,7 @@ function AppInner() {
   const [nachtragDatum, setNachtragDatum] = useState({ t: '', m: '', j: '' });
   const [nachtragUhr, setNachtragUhr] = useState('');
   const [datumText, setDatumText] = useState('');
+  const [nachtragZurueckMehr, setNachtragZurueckMehr] = useState(false);
   const [kalenderOffen, setKalenderOffen] = useState(false);
   const [kalMonat, setKalMonat] = useState({ j: 2026, m: 0 });
   const uhrRef = useRef(null);
@@ -1745,8 +1746,8 @@ function AppInner() {
     setDatumText('');
     setNeueRundeOffen(true);
   };
-  const neueRundeOeffnen = () => formularOeffnen(false);
-  const nachtragOeffnen = () => formularOeffnen(true);
+  const neueRundeOeffnen = () => { setNachtragZurueckMehr(false); formularOeffnen(false); };
+  const nachtragOeffnen = () => { setNachtragZurueckMehr(true); formularOeffnen(true); };
   const namenHinzu = (n) => {
     if (namen.includes(n)) return;
     const leer = namen.findIndex((x) => !x.trim());
@@ -1971,7 +1972,6 @@ function AppInner() {
   const kalenderWaehlen = (tag) => {
     setDatumText(`${pad2(tag)}.${pad2(kalMonat.m + 1)}.${kalMonat.j}`);
     setKalenderOffen(false);
-    setTimeout(() => uhrRef.current && uhrRef.current.focus(), 350);
   };
 
   const nachtragIso = () => {
@@ -3348,34 +3348,21 @@ function AppInner() {
             <View style={[s.karteGross, { marginBottom: 12 }]}>
               <Text style={s.infoZeile}>📅 Wann habt ihr gespielt?</Text>
               <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 6 }}>
-                <TextInput
-                  style={[s.eingabe, { flex: 1 }]}
-                  value={datumText}
-                  placeholder="TT.MM.JJJJ"
-                  keyboardType="decimal-pad"
-                  maxLength={10}
-                  autoFocus
-                  onChangeText={(x) => {
-                    const f = formatDatumTippen(x);
-                    setDatumText(f);
-                    if (f.length === 10) setTimeout(() => uhrRef.current && uhrRef.current.focus(), 150);
-                  }}
-                />
-                {datumText.length > 0 && (
-                  <TouchableOpacity
-                    accessibilityRole="button"
-                    accessibilityLabel="Datum vollständig löschen"
-                    onPress={() => setDatumText('')}
-                    style={[s.kalenderKnopf, { marginRight: 6, backgroundColor: '#FCEBEC', borderColor: '#D9A0A4' }]}
-                  >
-                    <Text style={{ fontSize: 22, fontWeight: '800', color: ROT }}>×</Text>
-                  </TouchableOpacity>
-                )}
-                <TouchableOpacity style={s.kalenderKnopf} onPress={kalenderOeffnen}>
+                <View style={[s.eingabe, { flex: 1, justifyContent: 'center', minHeight: 46 }]}>
+                  <Text style={{ color: datumText ? '#18364F' : '#8A9AA6', fontSize: 16, fontWeight: datumText ? '700' : '500' }}>
+                    {datumText || 'Bitte Datum im Kalender auswählen'}
+                  </Text>
+                </View>
+                <TouchableOpacity
+                  accessibilityRole="button"
+                  accessibilityLabel="Kalender öffnen und Datum auswählen"
+                  style={[s.kalenderKnopf, { marginLeft: 8 }]}
+                  onPress={kalenderOeffnen}
+                >
                   <Text style={{ fontSize: 20 }}>📅</Text>
                 </TouchableOpacity>
               </View>
-              <Text style={[s.stand, { marginTop: 4 }]}>Datum mit Punkten eingeben (z. B. 26.5.27) oder den Kalender nutzen. Die App ergänzt führende Nullen automatisch.</Text>
+              <Text style={[s.stand, { marginTop: 4 }]}>Das Datum wird ausschließlich über den Kalender ausgewählt.</Text>
               <Text style={[s.stand, { marginTop: 8 }]}>
                 Danach tragt ihr die Schläge Bahn für Bahn ein. Ein Foto der alten Karte könnt ihr im nächsten Schritt aufnehmen, sie bleibt beim Eintragen als Vorlage sichtbar.
               </Text>
@@ -3384,16 +3371,23 @@ function AppInner() {
           {nachtragModus && (
             <View style={[s.karteGross, { marginBottom: 12 }]}>
               <Text style={s.infoZeile}>🌤️ Uhrzeit und Wetter (freiwillig)</Text>
-              <Text style={s.stand}>Uhrzeit (nur Ziffern, zum Beispiel 1430)</Text>
-              <TextInput
-                ref={uhrRef}
-                style={s.eingabe}
-                value={nachtragUhr}
-                maxLength={5}
-                placeholder="14:30"
-                keyboardType="number-pad"
-                onChangeText={(x) => setNachtragUhr(formatUhrTippen(x))}
-              />
+              <Text style={s.stand}>Uhrzeit (freiwillig)</Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                <TextInput
+                  ref={uhrRef}
+                  style={[s.eingabe, { flex: 1 }]}
+                  value={nachtragUhr}
+                  maxLength={5}
+                  placeholder="14:30"
+                  keyboardType="number-pad"
+                  onChangeText={(x) => setNachtragUhr(formatUhrTippen(x))}
+                />
+                {nachtragUhr !== '' && (
+                  <TouchableOpacity accessibilityRole="button" accessibilityLabel="Uhrzeit löschen" onPress={() => setNachtragUhr('')} style={[s.kalenderKnopf, { marginLeft: 8, backgroundColor: '#FCEBEC', borderColor: '#D9A0A4' }]}>
+                    <Text style={{ fontSize: 22, fontWeight: '800', color: ROT }}>×</Text>
+                  </TouchableOpacity>
+                )}
+              </View>
               <Text style={[s.stand, { marginTop: 10 }]}>Wetter</Text>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginTop: 4 }}>
                 {WETTERWAHL.map(([text, code]) => (
@@ -3407,17 +3401,24 @@ function AppInner() {
                 ))}
               </View>
               <Text style={[s.stand, { marginTop: 6 }]}>Temperatur in °C</Text>
-              <TextInput
-                style={s.eingabe}
-                value={nachtragTemp}
-                maxLength={3}
-                placeholder="18"
-                keyboardType="number-pad"
-                onChangeText={(x) => {
-                  const z = x.replace(/[^0-9]/g, '');
-                  setNachtragTemp(nachtragTemp.startsWith('-') && z !== '' ? '-' + z : z);
-                }}
-              />
+              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                <TextInput
+                  style={[s.eingabe, { flex: 1 }]}
+                  value={nachtragTemp}
+                  maxLength={3}
+                  placeholder="18"
+                  keyboardType="number-pad"
+                  onChangeText={(x) => {
+                    const z = x.replace(/[^0-9]/g, '');
+                    setNachtragTemp(nachtragTemp.startsWith('-') && z !== '' ? '-' + z : z);
+                  }}
+                />
+                {nachtragTemp !== '' && (
+                  <TouchableOpacity accessibilityRole="button" accessibilityLabel="Temperatur löschen" onPress={() => setNachtragTemp('')} style={[s.kalenderKnopf, { marginLeft: 8, backgroundColor: '#FCEBEC', borderColor: '#D9A0A4' }]}>
+                    <Text style={{ fontSize: 22, fontWeight: '800', color: ROT }}>×</Text>
+                  </TouchableOpacity>
+                )}
+              </View>
               <TouchableOpacity
                 style={[s.chip, { alignSelf: 'flex-start', marginTop: 8 }, nachtragTemp.startsWith('-') && s.chipAktiv]}
                 onPress={() => setNachtragTemp(nachtragTemp.startsWith('-') ? nachtragTemp.slice(1) : '-' + nachtragTemp)}
@@ -3531,8 +3532,14 @@ function AppInner() {
           <TouchableOpacity style={[s.haupt, { backgroundColor: markenAkzent }, !bereit && { opacity: 0.45 }]} onPress={rundeStarten}>
             <Text style={s.hauptText}>{nachtragModus ? 'Weiter zu den Schlägen' : "Los geht's ⛳"}</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={[s.zweit, { marginTop: 10 }]} onPress={() => setNeueRundeOffen(false)}>
-            <Text style={s.zweitText}>Zurück</Text>
+          <TouchableOpacity
+            style={[s.zweit, { marginTop: 10 }]}
+            onPress={() => {
+              setNeueRundeOffen(false);
+              if (nachtragModus && nachtragZurueckMehr) setMehrOffen(true);
+            }}
+          >
+            <Text style={s.zweitText}>{nachtragModus && nachtragZurueckMehr ? 'Zurück zu Mehr' : 'Zurück'}</Text>
           </TouchableOpacity>
         </ScrollView>
         <Modal visible={kalenderOffen} transparent animationType="fade" onRequestClose={() => setKalenderOffen(false)}>
