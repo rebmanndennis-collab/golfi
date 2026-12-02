@@ -2865,8 +2865,8 @@ function AppInner() {
               <View style={{ alignSelf: 'center', backgroundColor: '#F2F6FA', borderRadius: 20, paddingHorizontal: 13, paddingVertical: 7, marginTop: 12, marginBottom: 14 }}>
                 <Text style={{ color: '#34546E', fontSize: 11, fontWeight: '800', letterSpacing: 0.4 }}>{k.id === 'edersee' ? '18 BAHNEN  ·  PAR 63' : '12 BAHNEN  ·  MUSTER-PAR 44'}</Text>
               </View>
-              <TouchableOpacity activeOpacity={0.88} onPress={() => anlageWechseln(k.id)} style={{ backgroundColor: k.id === 'edersee' ? '#62B52B' : '#078FC9', borderRadius: 15, paddingVertical: 15, shadowColor: k.color, shadowOffset: { width: 0, height: 5 }, shadowOpacity: 0.18, shadowRadius: 9, elevation: 3 }}>
-                <Text style={{ color: '#FFFFFF', fontSize: 15, fontWeight: '900', textAlign: 'center', letterSpacing: 0.2 }}>Diesen Golfplatz auswählen  ›</Text>
+              <TouchableOpacity activeOpacity={0.88} onPress={() => anlageWechseln(k.id)} style={[s.zweit, { alignSelf: 'stretch', marginTop: 8, paddingVertical: 14 }]}>
+                <Text style={s.zweitText}>Diesen Golfplatz auswählen  ›</Text>
               </TouchableOpacity>
             </View>
           ))}
@@ -5504,8 +5504,8 @@ const s = StyleSheet.create({
   menuePfeil: { fontSize: 24, color: '#55A9D0', marginLeft: 6 },
   warnBalken: { backgroundColor: '#C62828', padding: 12 },
   warnText: { color: '#fff', fontWeight: '800', fontSize: 14 },
-  warnKnopf: { borderWidth: 1.5, borderColor: '#fff', borderRadius: 10, paddingVertical: 6, paddingHorizontal: 12 },
-  warnKnopfText: { color: '#fff', fontWeight: '700', fontSize: 13 },
+  warnKnopf: { borderWidth: 1.3, borderColor: '#B8E5F5', backgroundColor: 'rgba(255,255,255,0.94)', borderRadius: 14, paddingVertical: 10, paddingHorizontal: 14, alignItems: 'center' },
+  warnKnopfText: { color: '#07549B', fontWeight: '800', fontSize: 14 },
   teilLogo: { width: '62%', height: 70 },
   ballLeer: {
     width: 36,
@@ -5632,9 +5632,9 @@ const s = StyleSheet.create({
   heroMetaZeile: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', marginBottom: 3 },
   heroLivePunkt: { width: 7, height: 7, borderRadius: 4, marginRight: 8 },
   heroMetaText: { color: '#148BC0', fontSize: 9, fontWeight: '900', letterSpacing: 1.5 },
-  heroAction: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', alignSelf: 'stretch', marginTop: 0, paddingVertical: 16, borderRadius: 17 },
-  heroActionText: { color: '#FFFFFF', fontSize: 17, fontWeight: '800', letterSpacing: 0.2 },
-  heroActionPfeil: { color: '#FFFFFF', fontSize: 28, lineHeight: 28, marginLeft: 12, marginTop: -3 },
+  heroAction: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', alignSelf: 'stretch', marginTop: 0, paddingVertical: 12, borderRadius: 14 },
+  heroActionText: { color: '#07549B', fontSize: 14, fontWeight: '800', letterSpacing: 0.1 },
+  heroActionPfeil: { color: '#07549B', fontSize: 23, lineHeight: 24, marginLeft: 10, marginTop: -2 },
   ballReihe: { flexDirection: 'row', marginBottom: 12 },
   heroTitel: { fontSize: 25, fontWeight: '900', color: '#07549B', textAlign: 'center', letterSpacing: -0.5 },
   heroText: { fontSize: 14, color: '#536B7D', textAlign: 'center', marginTop: 8, marginBottom: 20, lineHeight: 21, maxWidth: 300 },
