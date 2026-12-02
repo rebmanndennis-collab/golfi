@@ -2800,10 +2800,10 @@ function AppInner() {
               </TouchableOpacity>
             </View>
             <TouchableOpacity
-              style={[s.haupt, { alignSelf: 'stretch', marginTop: 12 }]}
+              style={[s.zweit, { alignSelf: 'stretch', marginTop: 12 }]}
               onPress={() => setOffenesFoto(null)}
             >
-              <Text style={s.hauptText}>Schließen</Text>
+              <Text style={s.zweitText}>Schließen</Text>
             </TouchableOpacity>
           </>
         )}
@@ -3181,8 +3181,8 @@ function AppInner() {
           <Text style={[s.stand, { textAlign: 'center', marginTop: 14, fontSize: 14 }]}>
             Beim Freund: Teilen → Runde empfangen und den Code scannen. Fotos gehen nur über das Rundenpaket.
           </Text>
-          <TouchableOpacity style={[s.haupt, { alignSelf: 'stretch' }]} onPress={() => setQrSendenOffen(false)}>
-            <Text style={s.hauptText}>Fertig</Text>
+          <TouchableOpacity style={[s.zweit, { alignSelf: 'stretch' }]} onPress={() => setQrSendenOffen(false)}>
+            <Text style={s.zweitText}>Fertig</Text>
           </TouchableOpacity>
           <TouchableOpacity style={[s.zweit, { alignSelf: 'stretch', marginTop: 10 }]} onPress={() => setQrSendenOffen(false)}>
             <Text style={s.zweitText}>Zurück</Text>
@@ -3276,8 +3276,8 @@ function AppInner() {
             <>
               <Text style={s.scanText}>Halte die Kamera auf das Bahnschild, bis es scharf ist.</Text>
               {ocrKey ? (
-                <TouchableOpacity style={[s.haupt]} onPress={scanStarten}>
-                  <Text style={s.hauptText}>📷 Bahn erkennen</Text>
+                <TouchableOpacity style={s.zweit} onPress={scanStarten}>
+                  <Text style={s.zweitText}>📷 Bahn erkennen</Text>
                 </TouchableOpacity>
               ) : (
                 <TouchableOpacity
@@ -3315,13 +3315,13 @@ function AppInner() {
                 {gefunden.name} · Par {gefunden.par}
               </Text>
               <TouchableOpacity
-                style={[s.haupt]}
+                style={[s.zweit]}
                 onPress={() => {
                   geheZu(scanBahn);
                   scanSchliessen();
                 }}
               >
-                <Text style={s.hauptText}>Zu Bahn {gefunden.nr} springen</Text>
+                <Text style={s.zweitText}>Zu Bahn {gefunden.nr} springen</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 style={[s.zweit, s.scanZweit]}
@@ -3349,13 +3349,13 @@ function AppInner() {
                 ihn einmal in den Einstellungen ein.
               </Text>
               <TouchableOpacity
-                style={[s.haupt]}
+                style={[s.zweit]}
                 onPress={() => {
                   scanSchliessen();
                   setEinstellungenOffen(true);
                 }}
               >
-                <Text style={s.hauptText}>⚙️ Schlüssel eintragen</Text>
+                <Text style={s.zweitText}>⚙️ Schlüssel eintragen</Text>
               </TouchableOpacity>
               <TouchableOpacity style={[s.zweit, s.scanZweit]} onPress={() => scanManuell(null)}>
                 <Text style={[s.zweitText, { color: '#07549B' }]}>☰ Bahn selbst wählen</Text>
@@ -3572,7 +3572,7 @@ function AppInner() {
               </View>
             </View>
           )}
-          <TouchableOpacity style={[s.haupt, !bereit && { opacity: 0.45 }]} onPress={rundeStarten}>
+          <TouchableOpacity style={[s.haupt, { backgroundColor: markenAkzent }, !bereit && { opacity: 0.45 }]} onPress={rundeStarten}>
             <Text style={s.hauptText}>{nachtragModus ? 'Weiter zu den Schlägen' : "Los geht's ⛳"}</Text>
           </TouchableOpacity>
           <TouchableOpacity
@@ -4221,7 +4221,7 @@ function AppInner() {
                       <Text style={s.teilFuss}>gespielt mit der Adventure-Golf-App</Text>
                     </View>
                   </View>
-                  <TouchableOpacity style={[s.haupt, teilt && { opacity: 0.5 }]} onPress={rueckblickTeilen} disabled={teilt}>
+                  <TouchableOpacity style={[s.haupt, { backgroundColor: markenAkzent }, teilt && { opacity: 0.5 }]} onPress={rueckblickTeilen} disabled={teilt}>
                     <Text style={s.hauptText}>📤 Saisonrückblick als Bild teilen</Text>
                   </TouchableOpacity>
                 </View>
@@ -4299,8 +4299,8 @@ function AppInner() {
               <>
                 <Image source={{ uri: hofFoto.uri }} style={s.viewerBild} resizeMode="contain" />
                 <Text style={s.viewerText}>{hofFoto.text}</Text>
-                <TouchableOpacity style={[s.haupt, { alignSelf: 'stretch', marginTop: 12 }]} onPress={() => setHofFoto(null)}>
-                  <Text style={s.hauptText}>Schließen</Text>
+                <TouchableOpacity style={[s.zweit, { alignSelf: 'stretch', marginTop: 12 }]} onPress={() => setHofFoto(null)}>
+                  <Text style={s.zweitText}>Schließen</Text>
                 </TouchableOpacity>
               </>
             )}
@@ -4348,7 +4348,7 @@ function AppInner() {
                 <View style={[s.balkenFuell, { width: `${(gespielteBahnen(runde.scores) / BAHNEN.length) * 100}%` }]} />
               </View>
               <Text style={s.stand}>{gespielteBahnen(runde.scores)} von {BAHNEN.length} Bahnen fertig</Text>
-              <TouchableOpacity style={[s.haupt, { marginTop: 10, }]} onPress={() => navigiereSeite('runde')}>
+              <TouchableOpacity style={[s.haupt, { marginTop: 10, backgroundColor: AKTIVE_ANLAGE.color }]} onPress={() => navigiereSeite('runde')}>
                 <Text style={s.hauptText}>Weiterspielen</Text>
               </TouchableOpacity>
             </View>
@@ -4368,7 +4368,7 @@ function AppInner() {
                 </Text>
                 <TouchableOpacity
                   activeOpacity={0.88}
-                  style={[s.haupt, s.heroAction, { }]}
+                  style={[s.haupt, s.heroAction, { backgroundColor: AKTIVE_ANLAGE.color }]}
                   onPress={neueRundeOeffnen}
                 >
                   <Text style={s.heroActionText}>Neue Runde starten</Text>
@@ -4426,7 +4426,7 @@ function AppInner() {
                   </Text>
                   <View style={{ flexDirection: 'row', marginTop: 8 }}>
                     <TouchableOpacity
-                      style={[s.haupt, { flex: 1, marginTop: 0, paddingVertical: 10 }]}
+                      style={[s.haupt, { flex: 1, marginTop: 0, paddingVertical: 10, backgroundColor: markenAkzent }]}
                       onPress={() => fortsetzen(r)}
                     >
                       <Text style={s.hauptText}>Fortsetzen</Text>
@@ -4683,7 +4683,7 @@ function AppInner() {
               <Text style={[s.chipText, !kartenFotos && { color: '#fff' }]}>Aus</Text>
             </TouchableOpacity>
           </View>
-          <TouchableOpacity style={[s.haupt, teilt && { opacity: 0.5 }]} onPress={karteTeilen} disabled={teilt}>
+          <TouchableOpacity style={[s.haupt, { backgroundColor: markenAkzent }, teilt && { opacity: 0.5 }]} onPress={karteTeilen} disabled={teilt}>
             <Text style={s.hauptText}>📤 Scorekarte als Bild teilen</Text>
           </TouchableOpacity>
 
@@ -4734,7 +4734,7 @@ function AppInner() {
           </View>
 
           {abgebrochen && (
-            <TouchableOpacity style={[s.haupt]} onPress={() => fortsetzen(runde)}>
+            <TouchableOpacity style={[s.haupt, { backgroundColor: markenAkzent }]} onPress={() => fortsetzen(runde)}>
               <Text style={s.hauptText}>Jetzt fortsetzen</Text>
             </TouchableOpacity>
           )}
@@ -4756,7 +4756,7 @@ function AppInner() {
             <Text style={s.zweitText}>Zurück</Text>
           </TouchableOpacity>
           <TouchableOpacity
-            style={abgebrochen ? [s.zweit, { marginTop: 10 }] : [s.haupt]}
+            style={abgebrochen ? [s.zweit, { marginTop: 10 }] : [s.haupt, { backgroundColor: markenAkzent }]}
             onPress={neueRunde}
           >
             <Text style={abgebrochen ? s.zweitText : s.hauptText}>
@@ -4796,7 +4796,7 @@ function AppInner() {
         <Text style={[s.stand, { marginTop: 4 }]}>
           Die Spielzeit steht, bis es weitergeht.
         </Text>
-        <TouchableOpacity style={[s.haupt, { alignSelf: 'stretch', marginTop: 30 }]} onPress={pauseEnde}>
+        <TouchableOpacity style={[s.haupt, { alignSelf: 'stretch', marginTop: 30, backgroundColor: markenAkzent }]} onPress={pauseEnde}>
           <Text style={s.hauptText}>Weiterspielen</Text>
         </TouchableOpacity>
         <TouchableOpacity style={[s.zweit, { alignSelf: 'stretch', marginTop: 12 }]} onPress={() => navigiereSeite('start')}>
@@ -4883,8 +4883,8 @@ function AppInner() {
               </Text>
             </TouchableOpacity>
           ))}
-          <TouchableOpacity style={[s.haupt]} onPress={() => setBeendenOffen(false)}>
-            <Text style={s.hauptText}>Zurück zum Spiel</Text>
+          <TouchableOpacity style={[s.zweit]} onPress={() => setBeendenOffen(false)}>
+            <Text style={s.zweitText}>Zurück zum Spiel</Text>
           </TouchableOpacity>
           <TouchableOpacity style={[s.zweit, { marginTop: 24, borderColor: ROT }]} onPress={verwerfen}>
             <Text style={[s.zweitText, { color: ROT }]}>Runde verwerfen (löschen)</Text>
@@ -5002,7 +5002,7 @@ function AppInner() {
               <View>
                 {fotoGitter(fotos.filter((f) => f.art === 'vorlage'))}
                 <TouchableOpacity
-                  style={[s.haupt, { marginTop: 4, paddingVertical: 12 }, lesenLaeuft && { opacity: 0.5 }]}
+                  style={[s.haupt, { marginTop: 4, paddingVertical: 12, backgroundColor: markenAkzent }, lesenLaeuft && { opacity: 0.5 }]}
                   onPress={() => scorekarteLesen(null)}
                   disabled={lesenLaeuft}
                 >
@@ -5021,7 +5021,7 @@ function AppInner() {
           <View style={[s.hinweisKarte, { marginBottom: 12 }]}>
             <Text style={s.hinweisTitel}>🔍 Automatisch gelesen</Text>
             <Text style={s.hinweisText}>Bitte mit dem Foto vergleichen und bei Bedarf die Zahlen ändern.</Text>
-            <TouchableOpacity style={[s.haupt, { marginTop: 8, paddingVertical: 10 }]} onPress={bahnBestaetigen}>
+            <TouchableOpacity style={[s.haupt, { marginTop: 8, paddingVertical: 10, backgroundColor: markenAkzent }]} onPress={bahnBestaetigen}>
               <Text style={s.hauptText}>✓ Stimmt</Text>
             </TouchableOpacity>
           </View>
@@ -5119,7 +5119,7 @@ function AppInner() {
         >
           <Text style={[s.zweitText, { fontSize: 14 }]}>☰ Bahnen</Text>
         </TouchableOpacity>
-        <TouchableOpacity style={[s.haupt, { flex: 2, marginTop: 0 }]} onPress={weiter}>
+        <TouchableOpacity style={[s.haupt, { flex: 2, marginTop: 0, backgroundColor: markenAkzent }]} onPress={weiter}>
           <Text style={s.hauptText}>{alleFertig ? 'Fertig' : 'Nächste →'}</Text>
         </TouchableOpacity>
       </View>
@@ -5634,9 +5634,9 @@ const s = StyleSheet.create({
   heroMetaZeile: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', marginBottom: 3 },
   heroLivePunkt: { width: 7, height: 7, borderRadius: 4, marginRight: 8 },
   heroMetaText: { color: '#148BC0', fontSize: 9, fontWeight: '900', letterSpacing: 1.5 },
-  heroAction: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', alignSelf: 'stretch', marginTop: 0, paddingVertical: 12, borderRadius: 14 },
-  heroActionText: { color: '#07549B', fontSize: 14, fontWeight: '800', letterSpacing: 0.1 },
-  heroActionPfeil: { color: '#07549B', fontSize: 23, lineHeight: 24, marginLeft: 10, marginTop: -2 },
+  heroAction: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', alignSelf: 'stretch', marginTop: 0, paddingVertical: 16, borderRadius: 17 },
+  heroActionText: { color: '#FFFFFF', fontSize: 17, fontWeight: '800', letterSpacing: 0.2 },
+  heroActionPfeil: { color: '#FFFFFF', fontSize: 28, lineHeight: 28, marginLeft: 12, marginTop: -3 },
   ballReihe: { flexDirection: 'row', marginBottom: 12 },
   heroTitel: { fontSize: 25, fontWeight: '900', color: '#07549B', textAlign: 'center', letterSpacing: -0.5 },
   heroText: { fontSize: 14, color: '#536B7D', textAlign: 'center', marginTop: 8, marginBottom: 20, lineHeight: 21, maxWidth: 300 },
@@ -5737,8 +5737,8 @@ const s = StyleSheet.create({
   inhalt: { padding: 18, paddingBottom: 36 },
   ueberschrift: { fontSize: 16, fontWeight: '900', marginBottom: 12, color: '#07549B', letterSpacing: -0.2 },
   eingabe: { backgroundColor: '#FFFFFF', borderRadius: 14, borderWidth: 1, borderColor: '#D5EDF7', paddingHorizontal: 15, paddingVertical: 13, fontSize: 16, color: '#18364F' },
-  haupt: { borderWidth: 1.3, borderColor: '#B8E5F5', backgroundColor: 'rgba(255,255,255,0.94)', borderRadius: 14, paddingVertical: 12, alignItems: 'center', marginTop: 5 },
-  hauptText: { color: '#07549B', fontSize: 14, fontWeight: '800' },
+  haupt: { backgroundColor: '#55C900', borderRadius: 18, paddingVertical: 15, alignItems: 'center', marginTop: 16, shadowColor: '#48A900', shadowOffset: { width: 0, height: 5 }, shadowOpacity: 0.18, shadowRadius: 10, elevation: 3 },
+  hauptText: { color: '#FFFFFF', fontSize: 16, fontWeight: '900', letterSpacing: 0.15 },
   zweit: { borderWidth: 1.3, borderColor: '#B8E5F5', backgroundColor: 'rgba(255,255,255,0.94)', borderRadius: 14, paddingVertical: 12, alignItems: 'center', marginTop: 5 },
   zweitText: { color: '#07549B', fontSize: 14, fontWeight: '800' },
   spielerBox: { backgroundColor: 'rgba(255,255,255,0.97)', borderRadius: 20, padding: 16, marginBottom: 13, borderWidth: 1, borderColor: '#D5EDF7', shadowColor: '#3489AF', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.07, shadowRadius: 10, elevation: 2 },
