@@ -3195,39 +3195,37 @@ function AppInner() {
   // ---------- RUNDE EMPFANGEN ----------
   if (empfangOffen) {
     return (
-      <View style={s.container}>
-        <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
-        <View style={s.kopf}>
-          <Text style={s.kopfTitel}>Runde empfangen</Text>
-          <Text style={s.kopfUnter}>QR-Code scannen oder Text-Code einfügen</Text>
-        </View>
-        <View style={s.empfangKameraRahmen}>
-          {kamPerm && kamPerm.granted ? (
-            <CameraView
-              style={VOLL}
-              facing="back"
-              barcodeScannerSettings={{ barcodeTypes: ['qr'] }}
-              onBarcodeScanned={empfangErkannt}
-            />
-          ) : (
-            <TouchableOpacity style={s.empfangKameraLeer} onPress={() => kamFrage()}>
-              <Text style={s.empfangKameraText}>Kamerazugriff erlauben</Text>
-              <Text style={s.empfangKameraHinweis}>Zum Scannen des QR-Codes bitte die Kamera freigeben.</Text>
-            </TouchableOpacity>
-          )}
-          <View pointerEvents="none" style={s.scanRahmen} />
-        </View>
-        <ScrollView contentContainerStyle={s.inhalt} keyboardShouldPersistTaps="handled">
-          <View style={s.karteGross}>
-            <Text style={s.infoZeile}>So geht's mit WhatsApp</Text>
-            <Text style={s.stand}>
-              1. In WhatsApp die Nachricht mit dem Code gedrückt halten und "Kopieren" wählen.{'\n'}2. Hier auf "Aus Zwischenablage einfügen" tippen.{'\n'}Die ganze Nachricht reicht, die App findet den Code darin selbst.
-            </Text>
-            <TouchableOpacity style={[s.zweit, { marginTop: 10 }]} onPress={zwischenablageImport}>
-              <Text style={s.zweitText}>Aus Zwischenablage einfügen</Text>
-            </TouchableOpacity>
-          </View>
-          <Text style={[s.ueberschrift, { marginTop: 14 }]}>Oder Text selbst einfügen</Text>
+      <View style={s.scanContainer}>
+        <StatusBar hidden />
+        {kamPerm && kamPerm.granted ? (
+          <CameraView
+            style={VOLL}
+            facing="back"
+            barcodeScannerSettings={{ barcodeTypes: ['qr'] }}
+            onBarcodeScanned={empfangErkannt}
+          />
+        ) : (
+          <TouchableOpacity style={s.empfangKameraLeer} onPress={() => kamFrage()}>
+            <Text style={s.empfangKameraText}>Kamerazugriff erlauben</Text>
+            <Text style={s.empfangKameraHinweis}>Zum Scannen des QR-Codes bitte die Kamera freigeben.</Text>
+          </TouchableOpacity>
+        )}
+        {kamPerm && kamPerm.granted && <View pointerEvents="none" style={s.scanRahmen} />}
+        <ScrollView
+          style={[s.scanUnten, s.empfangPanel]}
+          contentContainerStyle={{ paddingBottom: 8 }}
+          keyboardShouldPersistTaps="handled"
+        >
+          <Text style={s.scanText}>Runde empfangen</Text>
+          <Text style={s.scanKlein}>QR-Code scannen oder Text-Code einfügen</Text>
+          <Text style={[s.infoZeile, { marginTop: 10 }]}>So geht's mit WhatsApp</Text>
+          <Text style={s.stand}>
+            1. In WhatsApp die Nachricht mit dem Code gedrückt halten und "Kopieren" wählen.{'\n'}2. Hier auf "Aus Zwischenablage einfügen" tippen.{'\n'}Die ganze Nachricht reicht, die App findet den Code darin selbst.
+          </Text>
+          <TouchableOpacity style={[s.zweit, s.scanZweit]} onPress={zwischenablageImport}>
+            <Text style={s.zweitText}>Aus Zwischenablage einfügen</Text>
+          </TouchableOpacity>
+          <Text style={[s.infoZeile, { marginTop: 12 }]}>Oder Text selbst einfügen</Text>
           <TextInput
             style={[s.eingabe, s.empfangCodeFeld]}
             placeholder="Nachricht mit dem Code hier einfügen"
@@ -3236,7 +3234,7 @@ function AppInner() {
             onChangeText={setCodeText}
           />
           <TouchableOpacity
-            style={s.zweit}
+            style={[s.zweit, s.scanZweit]}
             onPress={() => {
               if (codeImportieren(codeText)) {
                 setCodeText('');
@@ -3246,7 +3244,7 @@ function AppInner() {
           >
             <Text style={s.zweitText}>Code importieren</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={[s.zweit, { marginTop: 10 }]} onPress={() => setEmpfangOffen(false)}>
+          <TouchableOpacity style={[s.zweit, s.scanZweit]} onPress={() => setEmpfangOffen(false)}>
             <Text style={s.zweitText}>Zurück</Text>
           </TouchableOpacity>
         </ScrollView>
@@ -3254,7 +3252,6 @@ function AppInner() {
     );
   }
 
-  // ---------- SCANNER ----------
   if (scanOffen && runde) {
     const gefunden = scanBahn !== null ? BAHNEN[scanBahn] : null;
     return (
@@ -4379,7 +4376,7 @@ function AppInner() {
                 {[
                   [String(BAHNEN.length), 'BAHNEN', 'Loch für Loch'],
                   [String(GESAMT_PAR), 'GESAMT-PAR', 'Platzstandard'],
-                  ['6', 'SPIELER', 'maximal pro Runde'],
+                  ['12', 'SPIELER', 'maximal pro Runde'],
                 ].map(([zahl, text, detail], i) => (
                   <View key={text} style={s.infoKachel}>
                     <View style={[s.infoAkzent, { backgroundColor: i === 1 ? AKTIVE_ANLAGE.color : '#B8C8D8' }]} />
@@ -5389,7 +5386,8 @@ const s = StyleSheet.create({
     borderColor: 'rgba(255,255,255,0.95)',
     borderRadius: 14,
   },
-  empfangCodeFeld: { minHeight: 90, textAlignVertical: 'top', marginBottom: 10 },
+  empfangCodeFeld: { minHeight: 76, textAlignVertical: 'top', marginTop: 8, marginBottom: 4 },
+  empfangPanel: { maxHeight: '68%' },
   scanRahmen: {
     position: 'absolute',
     top: '22%',
