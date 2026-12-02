@@ -3214,9 +3214,7 @@ function AppInner() {
         </View>
         <ScrollView style={s.scanInhalt} contentContainerStyle={s.scanInhaltInnen} keyboardShouldPersistTaps="handled">
           <View style={s.scanWeissKarte}>
-          <Text style={s.scanText}>Runde empfangen</Text>
-          <Text style={s.scanKlein}>QR-Code scannen oder Text-Code einfügen</Text>
-          <Text style={[s.infoZeile, { marginTop: 10 }]}>So geht's mit WhatsApp</Text>
+          <Text style={[s.infoZeile, { marginTop: 2 }]}>So geht's mit WhatsApp</Text>
           <Text style={s.stand}>
             1. In WhatsApp die Nachricht mit dem Code gedrückt halten und "Kopieren" wählen.{'\n'}2. Hier auf "Aus Zwischenablage einfügen" tippen.{'\n'}Die ganze Nachricht reicht, die App findet den Code darin selbst.
           </Text>
