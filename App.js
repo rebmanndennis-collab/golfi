@@ -3276,7 +3276,7 @@ function AppInner() {
             <>
               <Text style={s.scanText}>Halte die Kamera auf das Bahnschild, bis es scharf ist.</Text>
               {ocrKey ? (
-                <TouchableOpacity style={[s.haupt, { }]} onPress={scanStarten}>
+                <TouchableOpacity style={[s.haupt]} onPress={scanStarten}>
                   <Text style={s.hauptText}>📷 Bahn erkennen</Text>
                 </TouchableOpacity>
               ) : (
@@ -3315,7 +3315,7 @@ function AppInner() {
                 {gefunden.name} · Par {gefunden.par}
               </Text>
               <TouchableOpacity
-                style={[s.haupt, { }]}
+                style={[s.haupt]}
                 onPress={() => {
                   geheZu(scanBahn);
                   scanSchliessen();
@@ -3349,7 +3349,7 @@ function AppInner() {
                 ihn einmal in den Einstellungen ein.
               </Text>
               <TouchableOpacity
-                style={[s.haupt, { }]}
+                style={[s.haupt]}
                 onPress={() => {
                   scanSchliessen();
                   setEinstellungenOffen(true);
@@ -3572,7 +3572,7 @@ function AppInner() {
               </View>
             </View>
           )}
-          <TouchableOpacity style={[s.haupt, { }, !bereit && { opacity: 0.45 }]} onPress={rundeStarten}>
+          <TouchableOpacity style={[s.haupt, !bereit && { opacity: 0.45 }]} onPress={rundeStarten}>
             <Text style={s.hauptText}>{nachtragModus ? 'Weiter zu den Schlägen' : "Los geht's ⛳"}</Text>
           </TouchableOpacity>
           <TouchableOpacity
@@ -4221,7 +4221,7 @@ function AppInner() {
                       <Text style={s.teilFuss}>gespielt mit der Adventure-Golf-App</Text>
                     </View>
                   </View>
-                  <TouchableOpacity style={[s.haupt, { }, teilt && { opacity: 0.5 }]} onPress={rueckblickTeilen} disabled={teilt}>
+                  <TouchableOpacity style={[s.haupt, teilt && { opacity: 0.5 }]} onPress={rueckblickTeilen} disabled={teilt}>
                     <Text style={s.hauptText}>📤 Saisonrückblick als Bild teilen</Text>
                   </TouchableOpacity>
                 </View>
@@ -4683,7 +4683,7 @@ function AppInner() {
               <Text style={[s.chipText, !kartenFotos && { color: '#fff' }]}>Aus</Text>
             </TouchableOpacity>
           </View>
-          <TouchableOpacity style={[s.haupt, { }, teilt && { opacity: 0.5 }]} onPress={karteTeilen} disabled={teilt}>
+          <TouchableOpacity style={[s.haupt, teilt && { opacity: 0.5 }]} onPress={karteTeilen} disabled={teilt}>
             <Text style={s.hauptText}>📤 Scorekarte als Bild teilen</Text>
           </TouchableOpacity>
 
@@ -4734,7 +4734,7 @@ function AppInner() {
           </View>
 
           {abgebrochen && (
-            <TouchableOpacity style={[s.haupt, { }]} onPress={() => fortsetzen(runde)}>
+            <TouchableOpacity style={[s.haupt]} onPress={() => fortsetzen(runde)}>
               <Text style={s.hauptText}>Jetzt fortsetzen</Text>
             </TouchableOpacity>
           )}
@@ -4756,7 +4756,7 @@ function AppInner() {
             <Text style={s.zweitText}>Zurück</Text>
           </TouchableOpacity>
           <TouchableOpacity
-            style={abgebrochen ? [s.zweit, { marginTop: 10 }] : [s.haupt, { }]}
+            style={abgebrochen ? [s.zweit, { marginTop: 10 }] : [s.haupt]}
             onPress={neueRunde}
           >
             <Text style={abgebrochen ? s.zweitText : s.hauptText}>
@@ -4883,7 +4883,7 @@ function AppInner() {
               </Text>
             </TouchableOpacity>
           ))}
-          <TouchableOpacity style={[s.haupt, { }]} onPress={() => setBeendenOffen(false)}>
+          <TouchableOpacity style={[s.haupt]} onPress={() => setBeendenOffen(false)}>
             <Text style={s.hauptText}>Zurück zum Spiel</Text>
           </TouchableOpacity>
           <TouchableOpacity style={[s.zweit, { marginTop: 24, borderColor: ROT }]} onPress={verwerfen}>
@@ -5363,18 +5363,18 @@ const s = StyleSheet.create({
     marginHorizontal: 18,
     marginTop: 12,
     marginBottom: 8,
-    borderRadius: 18,
+    borderRadius: 14,
     overflow: 'hidden',
-    backgroundColor: '#DCEFF7',
+    backgroundColor: '#EAF7FC',
     borderWidth: 1,
-    borderColor: '#C8E4F0',
+    borderColor: '#D5EDF7',
   },
   empfangKameraLeer: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
     padding: 22,
-    backgroundColor: '#F5FBFE',
+    backgroundColor: '#EAF7FC',
   },
   empfangKameraText: { color: '#07549B', fontSize: 16, fontWeight: '800', textAlign: 'center' },
   empfangKameraHinweis: { color: '#52758B', fontSize: 13, textAlign: 'center', marginTop: 7, lineHeight: 19 },
@@ -5407,7 +5407,7 @@ const s = StyleSheet.create({
     paddingHorizontal: 16,
     paddingTop: 14,
     paddingBottom: 14,
-    borderRadius: 18,
+    borderRadius: 20,
     backgroundColor: 'rgba(255,255,255,0.96)',
     borderWidth: 1,
     borderColor: '#D5EDF7',
@@ -5780,7 +5780,7 @@ class FehlerAuffang extends React.Component {
       <View style={{ flex: 1, padding: 24, justifyContent: 'center', backgroundColor: '#FFFFFF' }}>
         <Text style={{ fontSize: 22, fontWeight: '800', color: '#2B3338' }}>Hoppla, da ist etwas schiefgelaufen</Text>
         <Text style={{ marginVertical: 14, color: '#6F7A82', fontSize: 13 }}>{meldung}</Text>
-        <TouchableOpacity style={[s.haupt, { }]} onPress={() => this.setState({ fehler: null })}>
+        <TouchableOpacity style={[s.haupt]} onPress={() => this.setState({ fehler: null })}>
           <Text style={s.hauptText}>Nochmal versuchen</Text>
         </TouchableOpacity>
         <TouchableOpacity
