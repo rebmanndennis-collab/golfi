@@ -3294,9 +3294,6 @@ function AppInner() {
               <TouchableOpacity style={[s.zweit, s.scanZweit]} onPress={() => scanManuell(null)}>
                 <Text style={[s.zweitText, { color: '#07549B' }]}>☰ Bahn selbst wählen</Text>
               </TouchableOpacity>
-              <TouchableOpacity style={[s.zweit, s.scanZweit]} onPress={scanSchliessen}>
-                <Text style={s.zweitText}>Abbrechen</Text>
-              </TouchableOpacity>
             </>
           )}
           {scanPhase === 'suche' && (
@@ -3361,9 +3358,6 @@ function AppInner() {
               </TouchableOpacity>
               <TouchableOpacity style={[s.zweit, s.scanZweit]} onPress={() => scanManuell(null)}>
                 <Text style={[s.zweitText, { color: '#07549B' }]}>☰ Bahn selbst wählen</Text>
-              </TouchableOpacity>
-              <TouchableOpacity style={[s.zweit, s.scanZweit]} onPress={scanSchliessen}>
-                <Text style={[s.zweitText, { color: '#07549B' }]}>Abbrechen</Text>
               </TouchableOpacity>
             </>
           )}
@@ -5392,6 +5386,7 @@ const s = StyleSheet.create({
   scanInhaltInnen: { paddingBottom: 18, flexGrow: 1 },
   scanWeissKarte: { backgroundColor: 'rgba(255,255,255,0.97)', borderRadius: 20, borderWidth: 1, borderColor: '#D5EDF7', padding: 15, shadowColor: '#176A9A', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.10, shadowRadius: 10, elevation: 3 },
   scanZurueck: { marginTop: 10, minHeight: 46, justifyContent: 'center', paddingVertical: 11 },
+  scanZweit: { marginTop: 8, minHeight: 46, justifyContent: 'center', paddingVertical: 11 },
   scanRahmenKarte: { position: 'absolute', top: '18%', left: '12%', right: '12%', height: '64%', borderWidth: 3, borderColor: 'rgba(255,255,255,0.95)', borderRadius: 16 },
   empfangPanel: { maxHeight: '68%' },
   scanRahmen: {
