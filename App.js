@@ -2924,12 +2924,13 @@ function AppInner() {
   if (einstellungenOffen) {
     return (
       <View style={s.container}>
-        <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
+        <StatusBar barStyle="dark-content" backgroundColor="#DDF3FC" />
         <View style={s.kopf}>
           <Text style={s.kopfTitel}>⚙️ Einstellungen</Text>
           <Text style={s.kopfUnter}>Bahnerkennung per Kamera (online)</Text>
         </View>
         <ScrollView contentContainerStyle={s.inhalt} keyboardShouldPersistTaps="handled">
+          <Text style={s.einstellungsGruppe}>KAMERA & BAHNERKENNUNG</Text>
           <View style={s.karteGross}>
             <Text style={s.infoZeile}>📷 Bahnschild scannen</Text>
             <Text style={[s.stand, { marginBottom: 8 }]}>
@@ -3021,6 +3022,7 @@ function AppInner() {
               </TouchableOpacity>
             </View>
           </View>
+          <Text style={[s.einstellungsGruppe, { marginTop: 18 }]}>WETTER & SICHERHEIT</Text>
           <View style={[s.karteGross, { marginTop: 8 }]}>
             <Text style={s.infoZeile}>⛈ Gewitterwarnung</Text>
             <Text style={[s.stand, { marginBottom: 8 }]}>
@@ -3195,7 +3197,7 @@ function AppInner() {
   // ---------- RUNDE EMPFANGEN ----------
   if (empfangOffen) {
     return (
-      <ImageBackground source={require('./assets/home-scenery-clean.jpg')} style={s.scanSeite} imageStyle={s.scanHintergrund}>
+      <View style={[s.container, s.scanSeite]}>
         <StatusBar barStyle="dark-content" backgroundColor="#BFE9FB" />
         <View style={s.scanKopf}>
           <Text style={s.scanKopfTitel}>Runde empfangen</Text>
@@ -3245,14 +3247,14 @@ function AppInner() {
           </TouchableOpacity>
           </View>
         </ScrollView>
-      </ImageBackground>
+      </View>
     );
   }
 
   if (scanOffen && runde) {
     const gefunden = scanBahn !== null ? BAHNEN[scanBahn] : null;
     return (
-      <ImageBackground source={require('./assets/home-scenery-clean.jpg')} style={s.scanSeite} imageStyle={s.scanHintergrund}>
+      <View style={[s.container, s.scanSeite]}>
         <StatusBar barStyle="dark-content" backgroundColor="#BFE9FB" />
         <View style={s.scanKopf}>
           <Text style={s.scanKopfTitel}>Bahn erkennen</Text>
@@ -3364,7 +3366,7 @@ function AppInner() {
           </TouchableOpacity>
           </View>
         </ScrollView>
-      </ImageBackground>
+      </View>
     );
   }
 
@@ -5374,8 +5376,8 @@ const s = StyleSheet.create({
   fotoAuswahlBlock: { marginTop: 8 },
   fotoAuswahlReihe: { flexDirection: 'row', gap: 9 },
   fotoAuswahlKnopf: { flex: 1, marginTop: 0, minHeight: 46, justifyContent: 'center', paddingVertical: 11 },
-  scanSeite: { flex: 1, backgroundColor: '#DDF3FC', paddingTop: (StatusBar.currentHeight || 30) + 8 },
-  scanHintergrund: { opacity: 0.96 },
+  scanSeite: { paddingTop: (StatusBar.currentHeight || 30) + 8 },
+  einstellungsGruppe: { color: '#07549B', fontSize: 11, fontWeight: '900', letterSpacing: 1.1, marginTop: 2, marginBottom: 8, paddingHorizontal: 3 },
   scanKopf: { marginHorizontal: 18, paddingHorizontal: 18, paddingVertical: 12, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.92)', borderWidth: 1, borderColor: '#D5EDF7', alignItems: 'center' },
   scanKopfTitel: { color: '#07549B', fontSize: 21, fontWeight: '900' },
   scanKopfUnter: { color: '#536B7D', fontSize: 12, fontWeight: '600', marginTop: 3, textAlign: 'center' },
