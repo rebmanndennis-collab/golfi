@@ -3048,10 +3048,7 @@ function AppInner() {
               </TouchableOpacity>
             </View>
           </View>
-          <TouchableOpacity style={[s.haupt, { backgroundColor: markenAkzent }]} onPress={() => setEinstellungenOffen(false)}>
-            <Text style={s.hauptText}>Fertig</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={[s.zweit, { marginTop: 10 }]} onPress={() => setEinstellungenOffen(false)}>
+          <TouchableOpacity style={s.zweit} onPress={() => setEinstellungenOffen(false)}>
             <Text style={s.zweitText}>Zurück</Text>
           </TouchableOpacity>
         </ScrollView>
@@ -3088,8 +3085,8 @@ function AppInner() {
           <Text style={[s.stand, { textAlign: 'center', marginTop: 8 }]}>
             Verbindlich sind die Aushänge vor Ort.
           </Text>
-          <TouchableOpacity style={[s.haupt, { backgroundColor: markenAkzent }]} onPress={() => setRegelnOffen(false)}>
-            <Text style={s.hauptText}>Schließen</Text>
+          <TouchableOpacity style={s.zweit} onPress={() => setRegelnOffen(false)}>
+            <Text style={s.zweitText}>Zurück</Text>
           </TouchableOpacity>
         </ScrollView>
       </View>
@@ -3294,7 +3291,7 @@ function AppInner() {
                 <Text style={[s.zweitText, { color: '#07549B' }]}>☰ Bahn selbst wählen</Text>
               </TouchableOpacity>
               <TouchableOpacity style={[s.zweit, s.scanZweit]} onPress={scanSchliessen}>
-                <Text style={[s.zweitText, { color: '#07549B' }]}>Abbrechen</Text>
+                <Text style={s.zweitText}>Abbrechen</Text>
               </TouchableOpacity>
             </>
           )}
@@ -3583,7 +3580,7 @@ function AppInner() {
               if (nachtragModus && nachtragZurueckMehr) setMehrOffen(true);
             }}
           >
-            <Text style={s.zweitText}>{nachtragModus && nachtragZurueckMehr ? 'Zurück zu Mehr' : 'Zurück'}</Text>
+            <Text style={s.zweitText}>Zurück</Text>
           </TouchableOpacity>
         </ScrollView>
         <Modal visible={kalenderOffen} transparent animationType="fade" onRequestClose={() => setKalenderOffen(false)}>
@@ -3767,10 +3764,7 @@ function AppInner() {
               Name und Logo "Adventure Golf Edersee" gehören dem Betreiber der Anlage und werden hier nur zur Wiedererkennung gezeigt.
             </Text>
           </View>
-          <TouchableOpacity style={[s.haupt, { backgroundColor: markenAkzent }]} onPress={() => setUeberOffen(false)}>
-            <Text style={s.hauptText}>Schließen</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={[s.zweit, { marginTop: 10 }]} onPress={() => setUeberOffen(false)}>
+          <TouchableOpacity style={s.zweit} onPress={() => setUeberOffen(false)}>
             <Text style={s.zweitText}>Zurück</Text>
           </TouchableOpacity>
         </ScrollView>
@@ -5367,19 +5361,26 @@ const s = StyleSheet.create({
   },
   scanUnten: {
     position: 'absolute',
-    left: 12,
-    right: 12,
-    bottom: 18,
+    left: 18,
+    right: 18,
+    bottom: 24,
     paddingHorizontal: 16,
     paddingTop: 14,
-    paddingBottom: 16,
-    borderRadius: 20,
-    backgroundColor: 'rgba(0,0,0,0.72)',
+    paddingBottom: 14,
+    borderRadius: 18,
+    backgroundColor: 'rgba(255,255,255,0.96)',
+    borderWidth: 1,
+    borderColor: '#D5EDF7',
+    shadowColor: '#176A9A',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.12,
+    shadowRadius: 10,
+    elevation: 5,
   },
-  scanText: { color: '#fff', fontSize: 15, textAlign: 'center', marginBottom: 10 },
-  scanZahl: { color: '#fff', fontSize: 44, fontWeight: '800', textAlign: 'center' },
-  scanZweit: { borderColor: '#FFFFFF', backgroundColor: '#FFFFFF', marginTop: 8 },
-  scanKlein: { color: '#aaa', fontSize: 11, textAlign: 'center', marginTop: 10 },
+  scanText: { color: '#07549B', fontSize: 15, textAlign: 'center', marginBottom: 8, fontWeight: '700' },
+  scanZahl: { color: '#07549B', fontSize: 40, fontWeight: '900', textAlign: 'center' },
+  scanZweit: { marginTop: 5 },
+  scanKlein: { color: '#52758B', fontSize: 11, textAlign: 'center', marginTop: 8 },
   regelZeile: {
     flexDirection: 'row',
     backgroundColor: '#fff',
