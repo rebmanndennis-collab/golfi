@@ -3195,27 +3195,25 @@ function AppInner() {
   // ---------- RUNDE EMPFANGEN ----------
   if (empfangOffen) {
     return (
-      <View style={s.scanContainer}>
-        <StatusBar hidden />
-        {kamPerm && kamPerm.granted ? (
-          <CameraView
-            style={VOLL}
-            facing="back"
-            barcodeScannerSettings={{ barcodeTypes: ['qr'] }}
-            onBarcodeScanned={empfangErkannt}
-          />
-        ) : (
-          <TouchableOpacity style={s.empfangKameraLeer} onPress={() => kamFrage()}>
-            <Text style={s.empfangKameraText}>Kamerazugriff erlauben</Text>
-            <Text style={s.empfangKameraHinweis}>Zum Scannen des QR-Codes bitte die Kamera freigeben.</Text>
-          </TouchableOpacity>
-        )}
-        {kamPerm && kamPerm.granted && <View pointerEvents="none" style={s.scanRahmen} />}
-        <ScrollView
-          style={[s.scanUnten, s.empfangPanel]}
-          contentContainerStyle={{ paddingBottom: 8 }}
-          keyboardShouldPersistTaps="handled"
-        >
+      <ImageBackground source={require('./assets/home-scenery-clean.jpg')} style={s.scanSeite} imageStyle={s.scanHintergrund}>
+        <StatusBar barStyle="dark-content" backgroundColor="#BFE9FB" />
+        <View style={s.scanKopf}>
+          <Text style={s.scanKopfTitel}>Runde empfangen</Text>
+          <Text style={s.scanKopfUnter}>QR-Code scannen oder Text-Code einfügen</Text>
+        </View>
+        <View style={s.scanKameraKarte}>
+          {kamPerm && kamPerm.granted ? (
+            <CameraView style={StyleSheet.absoluteFill} facing="back" barcodeScannerSettings={{ barcodeTypes: ['qr'] }} onBarcodeScanned={empfangErkannt} />
+          ) : (
+            <TouchableOpacity style={s.empfangKameraLeer} onPress={() => kamFrage()}>
+              <Text style={s.empfangKameraText}>Kamerazugriff erlauben</Text>
+              <Text style={s.empfangKameraHinweis}>Zum Scannen des QR-Codes bitte die Kamera freigeben.</Text>
+            </TouchableOpacity>
+          )}
+          {kamPerm && kamPerm.granted && <View pointerEvents="none" style={s.scanRahmenKarte} />}
+        </View>
+        <ScrollView style={s.scanInhalt} contentContainerStyle={s.scanInhaltInnen} keyboardShouldPersistTaps="handled">
+          <View style={s.scanWeissKarte}>
           <Text style={s.scanText}>Runde empfangen</Text>
           <Text style={s.scanKlein}>QR-Code scannen oder Text-Code einfügen</Text>
           <Text style={[s.infoZeile, { marginTop: 10 }]}>So geht's mit WhatsApp</Text>
@@ -3244,31 +3242,38 @@ function AppInner() {
           >
             <Text style={s.zweitText}>Code importieren</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={[s.zweit, s.scanZweit]} onPress={() => setEmpfangOffen(false)}>
+          <TouchableOpacity style={[s.zweit, s.scanZurueck]} onPress={() => setEmpfangOffen(false)}>
             <Text style={s.zweitText}>Zurück</Text>
           </TouchableOpacity>
+          </View>
         </ScrollView>
-      </View>
+      </ImageBackground>
     );
   }
 
   if (scanOffen && runde) {
     const gefunden = scanBahn !== null ? BAHNEN[scanBahn] : null;
     return (
-      <View style={s.scanContainer}>
-        <StatusBar hidden />
-        {kamPerm && kamPerm.granted && scanPhase !== 'keinKey' && (
-          <CameraView
-            ref={kameraRef}
-            style={VOLL}
-            facing="back"
-            animateShutter={false}
-            barcodeScannerSettings={{ barcodeTypes: ['qr'] }}
-            onBarcodeScanned={scanPhase === 'bereit' || scanPhase === 'suche' ? qrErkannt : undefined}
-          />
-        )}
-        {scanPhase !== 'keinKey' && scanPhase !== 'treffer' && <View style={s.scanRahmen} />}
-        <View style={s.scanUnten}>
+      <ImageBackground source={require('./assets/home-scenery-clean.jpg')} style={s.scanSeite} imageStyle={s.scanHintergrund}>
+        <StatusBar barStyle="dark-content" backgroundColor="#BFE9FB" />
+        <View style={s.scanKopf}>
+          <Text style={s.scanKopfTitel}>Bahn erkennen</Text>
+          <Text style={s.scanKopfUnter}>Bahnschild mit der Kamera erfassen</Text>
+        </View>
+        <View style={s.scanKameraKarte}>
+          {kamPerm && kamPerm.granted && scanPhase !== 'keinKey' && (
+            <CameraView ref={kameraRef} style={StyleSheet.absoluteFill} facing="back" animateShutter={false} barcodeScannerSettings={{ barcodeTypes: ['qr'] }} onBarcodeScanned={scanPhase === 'bereit' || scanPhase === 'suche' ? qrErkannt : undefined} />
+          )}
+          {scanPhase !== 'keinKey' && scanPhase !== 'treffer' && <View style={s.scanRahmenKarte} />}
+          {(!kamPerm || !kamPerm.granted) && (
+            <TouchableOpacity style={s.empfangKameraLeer} onPress={() => kamFrage()}>
+              <Text style={s.empfangKameraText}>Kamerazugriff erlauben</Text>
+              <Text style={s.empfangKameraHinweis}>Zum Erkennen des Bahnschilds bitte die Kamera freigeben.</Text>
+            </TouchableOpacity>
+          )}
+        </View>
+        <ScrollView style={s.scanInhalt} contentContainerStyle={s.scanInhaltInnen} keyboardShouldPersistTaps="handled">
+          <View style={s.scanWeissKarte}>
           {scanPhase === 'bereit' && (
             <>
               <Text style={s.scanText}>Halte die Kamera auf das Bahnschild, bis es scharf ist.</Text>
@@ -3362,8 +3367,12 @@ function AppInner() {
               </TouchableOpacity>
             </>
           )}
-        </View>
-      </View>
+          <TouchableOpacity style={[s.zweit, s.scanZurueck]} onPress={scanSchliessen}>
+            <Text style={s.zweitText}>Zurück</Text>
+          </TouchableOpacity>
+          </View>
+        </ScrollView>
+      </ImageBackground>
     );
   }
 
@@ -4577,31 +4586,35 @@ function AppInner() {
               )}
               <View style={[s.karteGross, { marginTop: 12 }]}>
                 {!treppchenFoto && (
-                  <TouchableOpacity style={s.zweit} onPress={() => fotoHinzufuegen('sieger', 'kamera')}>
-                    <Text style={s.zweitText}>🏆 Treppchen-Foto aufnehmen</Text>
-                  </TouchableOpacity>
+                  <View style={s.fotoAuswahlBlock}>
+                    <Text style={s.infoZeile}>🏆 Treppchen-Foto</Text>
+                    <View style={s.fotoAuswahlReihe}>
+                      <TouchableOpacity style={[s.zweit, s.fotoAuswahlKnopf]} onPress={() => fotoHinzufuegen('sieger', 'kamera')}>
+                        <Text style={s.zweitText}>📷 Aufnehmen</Text>
+                      </TouchableOpacity>
+                      <TouchableOpacity style={[s.zweit, s.fotoAuswahlKnopf]} onPress={() => fotoHinzufuegen('sieger', 'galerie')}>
+                        <Text style={s.zweitText}>🖼 Aus Galerie</Text>
+                      </TouchableOpacity>
+                    </View>
+                  </View>
                 )}
                 {!gruppenFoto && (
-                  <TouchableOpacity style={[s.zweit, { marginTop: 8 }]} onPress={() => fotoHinzufuegen('gruppe', 'kamera')}>
-                    <Text style={s.zweitText}>👥 Gruppenfoto mit allen aufnehmen</Text>
-                  </TouchableOpacity>
+                  <View style={s.fotoAuswahlBlock}>
+                    <Text style={s.infoZeile}>👥 Gruppenfoto</Text>
+                    <View style={s.fotoAuswahlReihe}>
+                      <TouchableOpacity style={[s.zweit, s.fotoAuswahlKnopf]} onPress={() => fotoHinzufuegen('gruppe', 'kamera')}>
+                        <Text style={s.zweitText}>📷 Aufnehmen</Text>
+                      </TouchableOpacity>
+                      <TouchableOpacity style={[s.zweit, s.fotoAuswahlKnopf]} onPress={() => fotoHinzufuegen('gruppe', 'galerie')}>
+                        <Text style={s.zweitText}>🖼 Aus Galerie</Text>
+                      </TouchableOpacity>
+                    </View>
+                  </View>
                 )}
                 {treppchenFoto && gruppenFoto && <Text style={s.stand}>✅ Beide Fotos sind gemacht.</Text>}
               </View>
             </View>
           )}
-          {rang.map((r, platz) => (
-            <View key={r.i} style={[s.karte, plaetze[platz] === 1 && !abgebrochen && spieler.length > 1 && s.sieger]}>
-              <Text style={s.platz}>{plaetze[platz]}.</Text>
-              <Ball hex={farbeVon(runde, r.i).hex} />
-              <Text style={[s.name, { flex: 1, minWidth: 88, flexShrink: 1, lineHeight: 21 }]}>{r.name}</Text>
-              <Text style={s.summe}>{r.summe}</Text>
-              <Text style={[s.diff, { color: r.diff <= 0 ? GRUEN : ROT }]}>
-                {diffText(r.diff)}
-              </Text>
-            </View>
-          ))}
-
           <Text style={[s.ueberschrift, { marginTop: 20 }]}>Die Runde</Text>
           <View style={s.karteGross}>
             <Text style={s.infoZeile}>
@@ -5366,6 +5379,20 @@ const s = StyleSheet.create({
   empfangKameraText: { color: '#07549B', fontSize: 16, fontWeight: '800', textAlign: 'center' },
   empfangKameraHinweis: { color: '#52758B', fontSize: 13, textAlign: 'center', marginTop: 7, lineHeight: 19 },
   empfangCodeFeld: { minHeight: 76, textAlignVertical: 'top', marginTop: 8, marginBottom: 4 },
+  fotoAuswahlBlock: { marginTop: 8 },
+  fotoAuswahlReihe: { flexDirection: 'row', gap: 9 },
+  fotoAuswahlKnopf: { flex: 1, marginTop: 0, minHeight: 46, justifyContent: 'center', paddingVertical: 11 },
+  scanSeite: { flex: 1, backgroundColor: '#DDF3FC', paddingTop: (StatusBar.currentHeight || 30) + 8 },
+  scanHintergrund: { opacity: 0.96 },
+  scanKopf: { marginHorizontal: 18, paddingHorizontal: 18, paddingVertical: 12, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.92)', borderWidth: 1, borderColor: '#D5EDF7', alignItems: 'center' },
+  scanKopfTitel: { color: '#07549B', fontSize: 21, fontWeight: '900' },
+  scanKopfUnter: { color: '#536B7D', fontSize: 12, fontWeight: '600', marginTop: 3, textAlign: 'center' },
+  scanKameraKarte: { height: 245, marginHorizontal: 18, marginTop: 12, borderRadius: 22, overflow: 'hidden', borderWidth: 2, borderColor: 'rgba(255,255,255,0.98)', backgroundColor: '#D5EDF7', shadowColor: '#176A9A', shadowOffset: { width: 0, height: 5 }, shadowOpacity: 0.16, shadowRadius: 12, elevation: 5 },
+  scanInhalt: { flex: 1, marginHorizontal: 18, marginTop: 12 },
+  scanInhaltInnen: { paddingBottom: 18, flexGrow: 1 },
+  scanWeissKarte: { backgroundColor: 'rgba(255,255,255,0.97)', borderRadius: 20, borderWidth: 1, borderColor: '#D5EDF7', padding: 15, shadowColor: '#176A9A', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.10, shadowRadius: 10, elevation: 3 },
+  scanZurueck: { marginTop: 10, minHeight: 46, justifyContent: 'center', paddingVertical: 11 },
+  scanRahmenKarte: { position: 'absolute', top: '18%', left: '12%', right: '12%', height: '64%', borderWidth: 3, borderColor: 'rgba(255,255,255,0.95)', borderRadius: 16 },
   empfangPanel: { maxHeight: '68%' },
   scanRahmen: {
     position: 'absolute',
