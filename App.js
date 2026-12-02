@@ -5644,7 +5644,7 @@ const s = StyleSheet.create({
   infoKachel: {
     flex: 1,
     backgroundColor: 'rgba(255,255,255,0.94)',
-    borderRadius: 19,
+    borderRadius: 20,
     paddingTop: 13,
     paddingBottom: 12,
     alignItems: 'center',
@@ -5741,7 +5741,7 @@ const s = StyleSheet.create({
   hauptText: { color: '#07549B', fontSize: 14, fontWeight: '800' },
   zweit: { borderWidth: 1.3, borderColor: '#B8E5F5', backgroundColor: 'rgba(255,255,255,0.94)', borderRadius: 14, paddingVertical: 12, alignItems: 'center', marginTop: 5 },
   zweitText: { color: '#07549B', fontSize: 14, fontWeight: '800' },
-  spielerBox: { backgroundColor: 'rgba(255,255,255,0.97)', borderRadius: 18, padding: 16, marginBottom: 13, borderWidth: 1, borderColor: '#D5EDF7', shadowColor: '#2C82A8', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.08, shadowRadius: 10, elevation: 2 },
+  spielerBox: { backgroundColor: 'rgba(255,255,255,0.97)', borderRadius: 20, padding: 16, marginBottom: 13, borderWidth: 1, borderColor: '#D5EDF7', shadowColor: '#3489AF', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.07, shadowRadius: 10, elevation: 2 },
   spielerKopf: { marginBottom: 12 },
   name: { fontSize: 17, fontWeight: '900', color: '#07549B' },
   stand: { fontSize: 12, color: '#738596', marginTop: 4, lineHeight: 17 },
