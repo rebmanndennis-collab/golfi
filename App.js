@@ -3198,7 +3198,7 @@ function AppInner() {
   if (empfangOffen) {
     return (
       <View style={[s.container, s.scanSeite]}>
-        <StatusBar barStyle="dark-content" backgroundColor="#BFE9FB" />
+        <StatusBar barStyle="dark-content" backgroundColor="#DDF3FC" />
         <View style={s.scanKopf}>
           <Text style={s.scanKopfTitel}>Runde empfangen</Text>
           <Text style={s.scanKopfUnter}>QR-Code scannen oder Text-Code einfügen</Text>
@@ -3255,7 +3255,7 @@ function AppInner() {
     const gefunden = scanBahn !== null ? BAHNEN[scanBahn] : null;
     return (
       <View style={[s.container, s.scanSeite]}>
-        <StatusBar barStyle="dark-content" backgroundColor="#BFE9FB" />
+        <StatusBar barStyle="dark-content" backgroundColor="#DDF3FC" />
         <View style={s.scanKopf}>
           <Text style={s.scanKopfTitel}>Bahn erkennen</Text>
           <Text style={s.scanKopfUnter}>Bahnschild mit der Kamera erfassen</Text>
