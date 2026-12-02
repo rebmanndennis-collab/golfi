@@ -2865,8 +2865,8 @@ function AppInner() {
               <View style={{ alignSelf: 'center', backgroundColor: '#F2F6FA', borderRadius: 20, paddingHorizontal: 13, paddingVertical: 7, marginTop: 12, marginBottom: 14 }}>
                 <Text style={{ color: '#34546E', fontSize: 11, fontWeight: '800', letterSpacing: 0.4 }}>{k.id === 'edersee' ? '18 BAHNEN  ·  PAR 63' : '12 BAHNEN  ·  MUSTER-PAR 44'}</Text>
               </View>
-              <TouchableOpacity activeOpacity={0.88} onPress={() => anlageWechseln(k.id)} style={[s.zweit, { alignSelf: 'stretch', marginTop: 8, paddingVertical: 14 }]}>
-                <Text style={s.zweitText}>Diesen Golfplatz auswählen  ›</Text>
+              <TouchableOpacity activeOpacity={0.88} onPress={() => anlageWechseln(k.id)} style={{ backgroundColor: k.id === 'edersee' ? '#62B52B' : '#078FC9', borderRadius: 15, paddingVertical: 15, shadowColor: k.color, shadowOffset: { width: 0, height: 5 }, shadowOpacity: 0.18, shadowRadius: 9, elevation: 3 }}>
+                <Text style={{ color: '#FFFFFF', fontSize: 15, fontWeight: '900', textAlign: 'center', letterSpacing: 0.2 }}>Diesen Golfplatz auswählen  ›</Text>
               </TouchableOpacity>
             </View>
           ))}
