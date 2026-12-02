@@ -36,6 +36,7 @@ import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 
 let SPEICHER_KEY = 'agolf:v2:edersee';
 const COURSE_KEY = 'agolf:course';
+const BACKUP_DATUM_KEY = 'agolf:backup:letzte';
 const KURS = {
   edersee: { id: 'edersee', name: 'Adventure Golf Edersee', short: 'Edersee', holes: null, color: '#78C900', dark: '#1762A8', address: 'Zur Sperrmauer 17, 34549 Edertal-Hemfurth', lat: 51.183, lon: 9.003 },
   reinhardshausen: { id: 'reinhardshausen', name: 'Abenteuer Golf Reinhardshausen', short: 'Reinhardshausen', color: '#079DDB', dark: '#07549B', address: 'Friedrich-Karl-Güldenberg-Weg 4, 34537 Bad Wildungen-Reinhardshausen', lat: 51.117, lon: 9.08 }
@@ -1326,6 +1327,16 @@ function AppInner() {
   const [warnGeschlossen, setWarnGeschlossen] = useState(null);
   const [warnungAn, setWarnungAn] = useState(true);
   const [sicherungLaeuft, setSicherungLaeuft] = useState(false);
+  const [letzteSicherung, setLetzteSicherung] = useState(null);
+  const [tagebuchOffen, setTagebuchOffen] = useState(false);
+  useEffect(() => {
+    let aktiv = true;
+    setLetzteSicherung(null);
+    AsyncStorage.getItem(BACKUP_DATUM_KEY + ':' + anlageId).then((wert) => {
+      if (aktiv && wert) setLetzteSicherung(wert);
+    }).catch(() => {});
+    return () => { aktiv = false; };
+  }, [anlageId]);
   const [statistikOffen, setStatistikOffen] = useState(false);
   const [statTab, setStatTab] = useState('uebersicht');
   const [statFilter, setStatFilter] = useState(null);
@@ -1792,7 +1803,7 @@ function AppInner() {
         })
       );
       const kopf = textZuBytes(
-        JSON.stringify({ format: 'agolfbackup', version: 1, erstellt: jetztIso(), runden, fotoListe, orte: bahnOrte })
+        JSON.stringify({ format: 'agolfbackup', version: 2, erstellt: jetztIso(), anlageId, runden, fotoListe, orte: bahnOrte })
       );
       const d = new Date();
       const name = `Adventure-Golf-Sicherung_${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}.agolfbackup`;
@@ -1819,6 +1830,9 @@ function AppInner() {
         dialogTitle: 'Sicherung speichern',
         UTI: 'public.data',
       });
+      const erstelltAm = jetztIso();
+      setLetzteSicherung(erstelltAm);
+      await AsyncStorage.setItem(BACKUP_DATUM_KEY + ':' + anlageId, erstelltAm);
     } catch (e) {
       Alert.alert('Sicherung nicht möglich', 'Die Sicherung konnte nicht erstellt werden.');
     } finally {
@@ -1844,6 +1858,14 @@ function AppInner() {
       const kopf = JSON.parse(bytesZuText(await handle.readBytes(laenge)));
       if (kopf.format !== 'agolfbackup' || !Array.isArray(kopf.runden)) {
         Alert.alert('Falsche Datei', 'Das ist keine Sicherung dieser App.');
+        return;
+      }
+      // Sicherungen sind an eine Golfanlage gebunden. Vor dem Kopieren der Fotos pruefen.
+      const rundenAnlagen = [...new Set(kopf.runden.map((x) => x && x.anlageId).filter(Boolean))];
+      const backupAnlage = kopf.anlageId || (rundenAnlagen.length === 1 ? rundenAnlagen[0] : null);
+      if ((backupAnlage && backupAnlage !== anlageId) || rundenAnlagen.some((id) => id !== anlageId)) {
+        const name = (id) => id === 'reinhardshausen' ? KURS.reinhardshausen.name : id === 'edersee' ? KURS.edersee.name : 'einer anderen Golfanlage';
+        Alert.alert('Andere Golfanlage', 'Diese Sicherung gehört zu ' + name(backupAnlage || rundenAnlagen[0]) + '. Bitte wähle zuerst diese Golfanlage aus. Es wurden keine Daten übernommen.');
         return;
       }
       if (!FOTO_ORDNER.exists) FOTO_ORDNER.create();
@@ -3692,6 +3714,59 @@ function AppInner() {
     );
   }
 
+  // ---------- GOLF-TAGEBUCH ----------
+  if (tagebuchOffen) {
+    const rundenTagebuch = archiv.slice().sort((a, b) => Date.parse(b.start) - Date.parse(a.start));
+    return (
+      <View style={s.container}>
+        <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
+        <View style={s.kopf}>
+          <Text style={s.kopfTitel}>Golf-Tagebuch</Text>
+          <Text style={s.kopfUnter}>{rundenTagebuch.length} gespeicherte {rundenTagebuch.length === 1 ? 'Runde' : 'Runden'} · {AKTIVE_ANLAGE.name}</Text>
+        </View>
+        <ScrollView contentContainerStyle={s.inhalt}>
+          {rundenTagebuch.length === 0 ? (
+            <View style={s.karteGross}>
+              <Text style={s.name}>Deine Golf-Erinnerungen beginnen hier</Text>
+              <Text style={[s.stand, { marginTop: 6 }]}>Beendete, abgebrochene, importierte und nachgetragene Runden erscheinen hier automatisch – zusammen mit ihren Fotos und Scorekarten.</Text>
+            </View>
+          ) : rundenTagebuch.map((r) => {
+            const fotosRunde = Array.isArray(r.fotos) ? r.fotos : [];
+            const titelbild = fotosRunde.find((f) => f && f.datei);
+            const ergebnisse = (r.spieler || []).map((name, i) => {
+              const werte = (r.scores || [])[i] || [];
+              return { name, summe: werte.reduce((sum, w) => sum + (Number.isInteger(w) ? w : 0), 0), gelocht: werte.filter((w) => Number.isInteger(w)).length };
+            }).sort((a, b) => a.summe - b.summe);
+            const bester = ergebnisse.length ? ergebnisse[0] : null;
+            const anlagenName = r.anlageId === 'reinhardshausen' ? KURS.reinhardshausen.name : r.anlageId === 'edersee' ? KURS.edersee.name : AKTIVE_ANLAGE.name;
+            const spielerText = ergebnisse.map((e) => e.name + ': ' + (e.summe || '–') + (e.gelocht ? ' (' + e.gelocht + '/' + BAHNEN.length + ' Bahnen)' : '')).join(' · ');
+            return (
+              <TouchableOpacity key={r.id} style={[s.karteGross, { marginBottom: 12 }]} activeOpacity={0.88} onPress={() => rundeAnsehen(r)}>
+                {titelbild ? (
+                  <Image source={{ uri: fotoUri(titelbild.datei) }} style={{ width: '100%', height: 164, borderRadius: 12, marginBottom: 12, backgroundColor: '#EAF3F7' }} resizeMode="cover" />
+                ) : (
+                  <View style={{ height: 76, borderRadius: 12, marginBottom: 12, backgroundColor: '#EAF3F7', alignItems: 'center', justifyContent: 'center' }}>
+                    <Text style={{ color: '#347A9B', fontSize: 16, fontWeight: '800' }}>Dein Golftag</Text>
+                  </View>
+                )}
+                <Text style={s.name}>{fmtDatum(r.start)} · {anlagenName}</Text>
+                <Text style={[s.stand, { marginTop: 5 }]}>{(r.spieler || []).join(' · ') || 'Keine Spielernamen gespeichert'}</Text>
+                {bester && <Text style={[s.infoZeile, { marginTop: 8 }]}>Bestes Ergebnis: {bester.name} · {bester.summe || '–'} Schläge</Text>}
+                {spielerText ? <Text style={[s.stand, { marginTop: 4 }]}>{spielerText}</Text> : null}
+                <Text style={[s.stand, { marginTop: 8 }]}>{fotosRunde.length} {fotosRunde.length === 1 ? 'Foto' : 'Fotos'} · {r.nachtrag ? 'Nachgetragene Runde' : r.status === 'abgebrochen' ? 'Abgebrochene Runde' : 'Scorekarte öffnen und erneut teilen'}</Text>
+                <Text style={[s.zweitText, { marginTop: 10, color: BLAU_TEXT, fontWeight: '800' }]}>Scorekarte und Fotos ansehen ›</Text>
+              </TouchableOpacity>
+            );
+          })}
+          <TouchableOpacity style={[s.zweit, { marginTop: 4 }]} onPress={() => { setTagebuchOffen(false); setMehrOffen(true); }}>
+            <Text style={s.zweitText}>Zurück</Text>
+          </TouchableOpacity>
+        </ScrollView>
+        {tabLeiste('mehr')}
+      </View>
+    );
+  }
+
   // ---------- MEHR ----------
   if (mehrOffen) {
     const zeile = (icon, titel, aktion, hinweis) => (
@@ -3722,9 +3797,11 @@ function AppInner() {
           <Text style={s.menueGruppe}>Meine Daten</Text>
           <View style={s.menueBox}>
             {zeile('trash', 'Papierkorb', () => { setMehrOffen(false); setPapierkorbOffen(true); }, 'Gelöschte Runden und Fotos wiederherstellen')}
+            {zeile('clock', 'Golf-Tagebuch', () => { setMehrOffen(false); setTagebuchOffen(true); }, 'Vergangene Runden, Fotos und Scorekarten')}
             {zeile('edit', 'Alte Scorekarte eintragen', () => { setMehrOffen(false); nachtragOeffnen(); }, 'Spiele von früher nachtragen')}
             {zeile('backup', 'Sicherung erstellen', sicherungErstellen, 'Alle Runden und Fotos in einer Datei')}
             {zeile('restore', 'Sicherung einspielen', sicherungEinspielen, 'Fügt alte Runden hinzu, nichts wird überschrieben')}
+            <Text style={[s.stand, { paddingHorizontal: 10, paddingBottom: 10 }]}>{!letzteSicherung ? 'Noch keine Sicherung vorbereitet. Denkt daran, eure Runden regelmäßig extern zu sichern.' : 'Letzte Sicherung vorbereitet: ' + fmtDatum(letzteSicherung) + '.'}{(!letzteSicherung || !Number.isFinite(Date.parse(letzteSicherung)) || Date.now() - Date.parse(letzteSicherung) > 30 * 24 * 60 * 60 * 1000) ? ' Eine neue Sicherung wäre sinnvoll.' : ''}</Text>
           </View>
           <Text style={s.menueGruppe}>App</Text>
           <View style={s.menueBox}>
