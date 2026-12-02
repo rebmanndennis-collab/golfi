@@ -1904,21 +1904,29 @@ function AppInner() {
         importKandidaten.push(r);
         vorhandeneSchluessel.add(duplikatSchluessel(r));
       });
-      if (schonDa > 0) {
-        const fortfahren = await new Promise((resolve) => Alert.alert(
-          'Mögliche doppelte Runden',
-          `${schonDa} Runde(n) scheinen bereits vorhanden zu sein. Sie werden übersprungen. Möchtest du die übrigen ${importKandidaten.length} Runde(n) trotzdem importieren?`,
-          [
-            { text: 'Abbrechen', style: 'cancel', onPress: () => resolve(false) },
-            { text: 'Übrige importieren', onPress: () => resolve(true) }
-          ],
-          { cancelable: false }
-        ));
-        if (!fortfahren) return;
-      }
       const benoetigteFotos = new Set(
         importKandidaten.flatMap((r) => (r.fotos || []).map((f) => f.datei))
       );
+      const fotoImportAnzahl = (kopf.fotoListe || []).filter((f) => benoetigteFotos.has(f.datei)).length;
+      if (importKandidaten.length === 0) {
+        Alert.alert(
+          'Keine neuen Runden',
+          `${schonDa} Runde(n) sind bereits vorhanden oder wurden als mögliche Duplikate erkannt. Es wurde nichts verändert.`
+        );
+        return;
+      }
+      const vorschauText =
+        `Anlage: ${AKTIVE_ANLAGE.name}\nRunden in der Sicherung: ${kopf.runden.length}\nDavon bereits vorhanden / mögliche Duplikate: ${schonDa}\nNeue Runden zum Import: ${importKandidaten.length}\nZugehörige Fotos: ${fotoImportAnzahl}\n\nVorhandene Runden und Fotos werden nicht überschrieben. Fortfahren?`;
+      const fortfahren = await new Promise((resolve) => Alert.alert(
+        schonDa > 0 ? 'Sicherung prüfen – Duplikate gefunden' : 'Sicherung prüfen',
+        vorschauText,
+        [
+          { text: 'Abbrechen', style: 'cancel', onPress: () => resolve(false) },
+          { text: 'Jetzt importieren', onPress: () => resolve(true) }
+        ],
+        { cancelable: false }
+      ));
+      if (!fortfahren) return;
       if (!FOTO_ORDNER.exists) FOTO_ORDNER.create();
       const neueNamen = {};
       let nr = 0;
