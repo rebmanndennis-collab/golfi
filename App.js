@@ -3201,7 +3201,7 @@ function AppInner() {
           <Text style={s.kopfTitel}>Runde empfangen</Text>
           <Text style={s.kopfUnter}>QR-Code scannen oder Text-Code einfügen</Text>
         </View>
-        <View style={{ height: 230, backgroundColor: '#000' }}>
+        <View style={s.empfangKameraRahmen}>
           {kamPerm && kamPerm.granted ? (
             <CameraView
               style={VOLL}
@@ -3210,10 +3210,12 @@ function AppInner() {
               onBarcodeScanned={empfangErkannt}
             />
           ) : (
-            <TouchableOpacity style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }} onPress={() => kamFrage()}>
-              <Text style={{ color: '#fff', fontSize: 15 }}>Tippe hier, um die Kamera zu erlauben</Text>
+            <TouchableOpacity style={s.empfangKameraLeer} onPress={() => kamFrage()}>
+              <Text style={s.empfangKameraText}>Kamerazugriff erlauben</Text>
+              <Text style={s.empfangKameraHinweis}>Zum Scannen des QR-Codes bitte die Kamera freigeben.</Text>
             </TouchableOpacity>
           )}
+          <View pointerEvents="none" style={s.empfangScanRahmen} />
         </View>
         <ScrollView contentContainerStyle={s.inhalt} keyboardShouldPersistTaps="handled">
           <View style={s.karteGross}>
@@ -3221,20 +3223,20 @@ function AppInner() {
             <Text style={s.stand}>
               1. In WhatsApp die Nachricht mit dem Code gedrückt halten und "Kopieren" wählen.{'\n'}2. Hier auf "Aus Zwischenablage einfügen" tippen.{'\n'}Die ganze Nachricht reicht, die App findet den Code darin selbst.
             </Text>
-            <TouchableOpacity style={[s.haupt, { marginTop: 10, backgroundColor: AKTIVE_ANLAGE.color }]} onPress={zwischenablageImport}>
-              <Text style={s.hauptText}>📋 Aus Zwischenablage einfügen</Text>
+            <TouchableOpacity style={[s.zweit, { marginTop: 10 }]} onPress={zwischenablageImport}>
+              <Text style={s.zweitText}>Aus Zwischenablage einfügen</Text>
             </TouchableOpacity>
           </View>
           <Text style={[s.ueberschrift, { marginTop: 14 }]}>Oder Text selbst einfügen</Text>
           <TextInput
-            style={[s.eingabe, { height: 90, textAlignVertical: 'top' }]}
+            style={[s.eingabe, s.empfangCodeFeld]
             placeholder="Nachricht mit dem Code hier einfügen"
             value={codeText}
             multiline
             onChangeText={setCodeText}
           />
           <TouchableOpacity
-            style={[s.haupt, { backgroundColor: markenAkzent }]}
+            style={s.zweit}
             onPress={() => {
               if (codeImportieren(codeText)) {
                 setCodeText('');
@@ -3242,7 +3244,7 @@ function AppInner() {
               }
             }}
           >
-            <Text style={s.hauptText}>Code importieren</Text>
+            <Text style={s.zweitText}>Code importieren</Text>
           </TouchableOpacity>
           <TouchableOpacity style={[s.zweit, { marginTop: 10 }]} onPress={() => setEmpfangOffen(false)}>
             <Text style={s.zweitText}>Zurück</Text>
@@ -3701,14 +3703,14 @@ function AppInner() {
               Einen QR-Code vom Handy eines Freundes scannen oder den Text-Code aus WhatsApp einfügen.
             </Text>
             <TouchableOpacity
-              style={[s.haupt, { backgroundColor: markenAkzent }]}
+              style={s.zweit}
               onPress={() => {
                 qrGesehen.current = false;
                 setCodeText('');
                 setEmpfangOffen(true);
               }}
             >
-              <Text style={s.hauptText}>Runde empfangen</Text>
+              <Text style={s.zweitText}>Runde empfangen</Text>
             </TouchableOpacity>
           </View>
           <View style={s.karteGross}>
@@ -5348,7 +5350,38 @@ const s = StyleSheet.create({
   teilSumme: { fontSize: 18, fontWeight: '800', marginRight: 10 },
   teilDiff: { fontSize: 14, fontWeight: '800', width: 36, textAlign: 'right' },
   teilFuss: { fontSize: 10, color: '#888', textAlign: 'center', marginTop: 8 },
-  scanContainer: { flex: 1, backgroundColor: '#000' },
+  scanContainer: { flex: 1, backgroundColor: '#EAF7FC' },
+  empfangKameraRahmen: {
+    height: 230,
+    marginHorizontal: 18,
+    marginTop: 12,
+    marginBottom: 8,
+    borderRadius: 18,
+    overflow: 'hidden',
+    backgroundColor: '#DCEFF7',
+    borderWidth: 1,
+    borderColor: '#C8E4F0',
+  },
+  empfangKameraLeer: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 22,
+    backgroundColor: '#F5FBFE',
+  },
+  empfangKameraText: { color: '#07549B', fontSize: 16, fontWeight: '800', textAlign: 'center' },
+  empfangKameraHinweis: { color: '#52758B', fontSize: 13, textAlign: 'center', marginTop: 7, lineHeight: 19 },
+  empfangScanRahmen: {
+    position: 'absolute',
+    width: 190,
+    height: 130,
+    alignSelf: 'center',
+    top: 50,
+    borderWidth: 2,
+    borderColor: 'rgba(255,255,255,0.95)',
+    borderRadius: 14,
+  },
+  empfangCodeFeld: { minHeight: 90, textAlignVertical: 'top', marginBottom: 10 },
   scanRahmen: {
     position: 'absolute',
     top: '22%',
