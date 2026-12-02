@@ -3312,7 +3312,7 @@ function AppInner() {
                 {gefunden.name} · Par {gefunden.par}
               </Text>
               <TouchableOpacity
-                style={[s.zweit]}
+                style={[s.zweit, s.scanZweit]}
                 onPress={() => {
                   geheZu(scanBahn);
                   scanSchliessen();
@@ -3346,7 +3346,7 @@ function AppInner() {
                 ihn einmal in den Einstellungen ein.
               </Text>
               <TouchableOpacity
-                style={[s.zweit]}
+                style={[s.zweit, s.scanZweit]}
                 onPress={() => {
                   scanSchliessen();
                   setEinstellungenOffen(true);
