@@ -885,7 +885,7 @@ function rundeKompakt(r) {
 
 function rundeAusKompakt(k) {
   if (
-    !k || !Array.isArray(k.n) || k.n.length < 1 || k.n.length > 6 || !Array.isArray(k.c) || k.c.length !== k.n.length ||
+    !k || !Array.isArray(k.n) || k.n.length < 1 || k.n.length > 12 || !Array.isArray(k.c) || k.c.length !== k.n.length ||
     !k.c.every((z) => Array.isArray(z) && z.length === BAHNEN.length && z.every((w) => Number.isInteger(w) && (w === -1 || (w >= 1 && w <= 10)))) || !k.s || !k.i
   ) {
     throw new Error('Code unvollstaendig oder passt nicht zur Lochanzahl dieses Platzes');
@@ -1715,7 +1715,7 @@ function AppInner() {
 
   // ---------- Spieler und Ballfarben ----------
   const spielerHinzu = (name) => {
-    if (namen.length >= 6) return;
+    if (namen.length >= 12) return;
     setNamen((a) => [...a, name || '']);
     setFarbenWahl((a) => [...a, null]);
     setFokusNeu(!name);
@@ -1868,6 +1868,19 @@ function AppInner() {
         Alert.alert('Andere Golfanlage', 'Diese Sicherung gehört zu ' + name(backupAnlage || rundenAnlagen[0]) + '. Bitte wähle zuerst diese Golfanlage aus. Es wurden keine Daten übernommen.');
         return;
       }
+      // Sehr alte Sicherungen enthalten noch keine Anlagenkennung. Nie stillschweigend zuordnen.
+      if (!backupAnlage && rundenAnlagen.length === 0) {
+        const bestaetigt = await new Promise((resolve) => Alert.alert(
+          'Golfanlage nicht erkennbar',
+          'Diese ältere Sicherung enthält keine Anlagenkennung. Wenn du fortfährst, werden die Runden der aktuell ausgewählten Anlage (' + AKTIVE_ANLAGE.name + ') zugeordnet. Bitte nur bestätigen, wenn das die richtige Anlage ist.',
+          [
+            { text: 'Abbrechen', style: 'cancel', onPress: () => resolve(false) },
+            { text: 'Dieser Anlage zuordnen', onPress: () => resolve(true) },
+          ],
+          { cancelable: false }
+        ));
+        if (!bestaetigt) return;
+      }
       if (!FOTO_ORDNER.exists) FOTO_ORDNER.create();
       const neueNamen = {};
       let nr = 0;
@@ -1895,7 +1908,7 @@ function AppInner() {
         const fotos = (r.fotos || [])
           .filter((f) => neueNamen[f.datei])
           .map((f) => ({ ...f, datei: neueNamen[f.datei] }));
-        let neu = { ...r, fotos };
+        let neu = { ...r, anlageId: r.anlageId || anlageId, fotos };
         if (neu.status === 'laeuft') {
           const iso = (neu.bahnEnde || []).filter(Boolean).sort().pop() || jetztIso();
           neu = { ...neu, status: 'abgebrochen', grund: 'Sonstiges', ende: iso, pausen: schliessePause(neu.pausen || [], iso) };
