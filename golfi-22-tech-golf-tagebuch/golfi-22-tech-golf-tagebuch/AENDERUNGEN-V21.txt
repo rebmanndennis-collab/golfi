@@ -1,0 +1,7 @@
+Version 21
+
+- Zurück-Button auf der Ergebnis-/Scorekarten-Seite führt jetzt ausdrücklich zurück ins Menü „Mehr“ (eine Ebene zurück), unabhängig davon, ob die Runde aus dem Archiv oder aus einem anderen Ablauf geöffnet wurde.
+- Die Breite der teilbaren Scorekarte wurde auf die zuvor verwendeten 800 Einheiten zurückgesetzt. Die in Version 20 vorgenommene Verbreiterung auf 960 wurde rückgängig gemacht.
+- Keine sonstigen Symbole, Positionen oder Gestaltungselemente geändert.
+
+Prüfung: ZIP-Integrität geprüft. Kein vollständiger Android-/Expo-Gerätetest durchgeführt.

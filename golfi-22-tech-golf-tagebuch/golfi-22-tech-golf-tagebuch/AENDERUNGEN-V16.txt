@@ -1,0 +1,5 @@
+AdventureGolf – Änderungen Version 16
+
+- Auf der Seite „Regeln & Hinweise“ den zusätzlichen unteren „Zurück“-Button entfernt.
+- Der vorhandene große „Schließen“-Button bleibt unverändert und ist der einzige Abschluss der Regelseite – auch wenn die Regeln während des Spiels geöffnet werden.
+- Keine anderen Symbole, Positionen oder Layouts geändert.

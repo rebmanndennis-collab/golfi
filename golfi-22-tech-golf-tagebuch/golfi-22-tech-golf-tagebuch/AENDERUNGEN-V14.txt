@@ -1,0 +1,15 @@
+AdventureGolf – Änderungen Version 14
+
+- Zurück-Navigation in den Unterseiten Einstellungen, Regeln & Hinweise,
+  Papierkorb, Über die App sowie im Formular für Neue Runde / Alte Scorekarte ergänzt.
+- Papierkorb führt beim Zurückgehen wieder zur Mehr-Übersicht.
+- Unterseiten, die aus Mehr geöffnet werden, kehren nach dem Schließen zur Mehr-Übersicht zurück.
+- Regeln, die während einer laufenden Runde geöffnet werden, schließen sich zurück zur Runde.
+- Bestehende Symbole, Layout-Positionen und Gestaltungselemente wurden nicht umgestaltet.
+- Die vorhandenen Bestätigungsabfragen zum endgültigen Löschen und Leeren des Papierkorbs
+  bleiben erhalten.
+
+Prüfung:
+- ZIP-Archiv nach dem Packen auf Integrität geprüft.
+- Kein Testlauf auf einem Android-/iOS-Gerät durchgeführt.
+- JSX-/Expo-Build wurde in dieser Umgebung nicht ausgeführt.

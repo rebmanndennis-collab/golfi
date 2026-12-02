@@ -1,0 +1,25 @@
+AdventureGolf – Prüfprotokoll Testversion 11 / Version 1.0.4
+Stand: 02.12.2026
+
+BESTANDENE PRÜFUNGEN
+- App.js erfolgreich als JSX/JavaScript geparst (keine Syntaxdiagnosen).
+- package.json, package-lock.json und app.json erfolgreich als JSON gelesen.
+- Expo-Konfiguration erfolgreich aufgelöst; Icon- und Adaptive-Icon-Dateien vorhanden.
+- 12 statische Asset-Referenzen in App.js geprüft; keine fehlenden Dateien.
+- Direkte npm-Abhängigkeiten mit npm ls --depth=0 vollständig aufgelöst.
+- Expo/Metro Export Android erfolgreich: 988 Module gebündelt.
+- Expo/Metro Export iOS erfolgreich: 989 Module gebündelt.
+- Expo Metro Dev-Server gestartet; /status antwortete mit packager-status:running.
+- Datumsnormalisierung getestet: 26.5.27 -> 26.05.2027, 1.2.2026 -> 01.02.2026, bestehendes Format und Slash-Eingabe.
+- Kursgebundener Austauschcode getestet: gültiger Edersee-Code akzeptiert, falsche Anlagenkennung und falsche Lochanzahl abgewiesen.
+- Statistikfilter getestet: vollständige 18-Loch-Karte wird berücksichtigt, 12-Loch-Karte in Edersee-Statistik ignoriert.
+- Paket- und App-Versionen stimmen überein: 1.0.4.
+
+NICHT IN DIESER UMGEBUNG ABSCHLIESSEND PRÜFBAR
+- Native APK-/AAB- bzw. iOS-IPA-Erstellung und Store-Signierung.
+- Bedienung auf einem physischen Android- und iPhone-Gerät, Kamera-/Foto-Berechtigungen, GPS-Genauigkeit und Wetterabruf im Mobilfunk/WLAN.
+- Reale Datenmigration auf einem Gerät mit vorhandenen persönlichen Spielständen.
+- OCR/Fotoerkennung benötigt den in der App hinterlegten externen API-Schlüssel.
+- Reinhardshausen-Bahnbezeichnungen und Par-Werte bleiben ausdrücklich Muster-Testdaten (12 Bahnen, Muster-Par 44), bis offizielle Daten vorliegen.
+
+Die bestandenen Bundle- und Statikprüfungen sind keine Garantie für einen vollständigen Gerätetest. Persönliche App-Daten auf dem Handy werden durch das Entpacken dieser ZIP nicht gelöscht; vor dem Test trotzdem die bisherige Version als Sicherung behalten.

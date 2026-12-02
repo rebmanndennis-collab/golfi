@@ -1,0 +1,9 @@
+AdventureGolf – Änderungen Version 13
+
+- Startseiten-Logo-Karte horizontal verschmälert und Innenabstände vereinheitlicht.
+- „Mehr“ verwendet nun konsistente Vektor-Symbole statt Emoji.
+- Facebook- und Instagram-Logos sind als erkennbare Markenformen dargestellt.
+- Menü „Mehr“ logisch in Anlage, Meine Daten und App gegliedert; Regeln & Hinweise stehen jetzt bei App.
+- Keine Spielfunktionen absichtlich entfernt.
+
+Bitte auf Android/iOS testen; insbesondere Logo-Kartenbreite und Darstellung der SVG-Icons auf dem eigenen Gerät kontrollieren.
