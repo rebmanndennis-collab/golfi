@@ -3229,7 +3229,7 @@ function AppInner() {
           </View>
           <Text style={[s.ueberschrift, { marginTop: 14 }]}>Oder Text selbst einfügen</Text>
           <TextInput
-            style={[s.eingabe, s.empfangCodeFeld]
+            style={[s.eingabe, s.empfangCodeFeld]}
             placeholder="Nachricht mit dem Code hier einfügen"
             value={codeText}
             multiline
